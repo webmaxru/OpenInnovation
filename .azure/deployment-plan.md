@@ -133,6 +133,37 @@ Do not introduce Azure Container Registry or store passwords in the application.
 - This remains an image-only release. No Bicep provisioning, secrets, identity,
   storage settings or production data were changed.
 
+### Fjords redesign deployment (2026-12-08)
+
+- PR: https://github.com/webmaxru/OpenInnovation/pull/4, squash-merged as
+  `c13547c33b10e759edcc10e454249e0aebf2b6cc`.
+- Scope: visual redesign (design system, logo, favicon/app icons, Open Graph
+  and Twitter images, web manifest, bundled OFL fonts). No data model, API,
+  auth, infrastructure or secret changes.
+- Local: typecheck, 42 unit tests, production build and 5/5 Playwright
+  journeys passed.
+- GitHub CI on the PR head `45ecbd4`:
+  https://github.com/webmaxru/OpenInnovation/actions/runs/48186983130
+  passed (`verify` and `postgres`). The first push failed `npm run lint` on one
+  Biome format error in `globals.css`, fixed in that commit.
+- Image publish/smoke test:
+  https://github.com/webmaxru/OpenInnovation/actions/runs/48187429598
+  passed and published
+  `ghcr.io/webmaxru/openinnovation@sha256:1cbd5cd21402a679437ce084e0b53b042774158cbd338629827a089a6993d21f`.
+- Image-only `az containerapp update` created revision
+  `openinnovation-dev--0000005`: Healthy, Running, one replica, 100% traffic.
+- Live checks, all HTTP 200: `/api/health` (`{"status":"ok"}`), `/api/ready`
+  (`{"status":"ready"}`), `/favicon.ico`, `/manifest.webmanifest`,
+  `/opengraph-image.png`, `/twitter-image.png`, `/icon.svg`, `/apple-icon.png`.
+  The homepage serves the new `theme-color` `#0a2230`, an absolute
+  `og:image` on the live origin and `twitter:card=summary_large_image`.
+  Desktop (1440px) and mobile (390px) renders showed no horizontal overflow
+  and loaded the bundled Schibsted Grotesk and Spectral fonts.
+- Rollback: `az containerapp update -n openinnovation-dev -g rg-openinnovation-dev --image ghcr.io/webmaxru/openinnovation@sha256:5384112fbb39670f23a3e62143f68ef91fa33df31a0d0751827d547b284cad67`
+  (the image of revisions `--0000003` and `--0000004`).
+- Manual follow-up: upload `public/brand/github-social-preview.png` under the
+  repository's Settings > Social preview. GitHub offers no API for it.
+
    Local: 35 tests and 4 Playwright journeys pass, typecheck/build pass, lint
    has no errors (CSS ordering warnings remain). The build has no dynamic-file
    tracing warnings after production paths were explicitly isolated.
