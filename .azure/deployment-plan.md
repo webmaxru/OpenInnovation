@@ -1,6 +1,6 @@
 # Hackathon platform deployment
 
-Status: Preparing - stage 5A image-only update; PostgreSQL cutover deferred
+Status: Awaiting approval - stage 5A image-only update; PostgreSQL cutover deferred
 
 ## Stage 5A follow-up plan (2026-12-08)
 
@@ -15,8 +15,18 @@ Status: Preparing - stage 5A image-only update; PostgreSQL cutover deferred
 - Resource provisioning, database sizing/pricing and migration require a
   separate operator decision. A request for those constraints received no answer;
   no participant count, budget or permission to provision has been assumed.
-- Previous release evidence below remains historical, not validation of this
-  follow-up image. Follow-up approval/validation/deployment evidence is pending.
+- Local: 38 tests, five browser journeys, typecheck/build/lint pass. Runtime
+  dependency audit reports zero advisories.
+- PostgreSQL 17 CI job passed four migration/transaction tests and all five
+  browser journeys: https://github.com/webmaxru/OpenInnovation/actions/runs/48158624830
+  The SQLite job in that run found an ambiguous test selector (Next's route
+  announcer also has role=alert); the selector now scopes to the app's main
+  region and passed three repeated local runs. Final PR CI must pass.
+- The operator was also asked to approve only an image update in the existing
+  subscription/region; no answer was available. No Azure mutation, image
+  publication, PostgreSQL provisioning or production cutover was performed.
+- Previous release evidence below remains historical, not Azure validation of
+  this follow-up image. Follow-up approval/validation/deployment remains pending.
 
 ## Intent
 

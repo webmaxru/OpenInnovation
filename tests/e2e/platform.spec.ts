@@ -41,7 +41,7 @@ test("expired and invalid sign-in callbacks recover without exposing callback pa
     expect(response.headers()["cache-control"]).toContain("no-store");
     expect(response.headers()["referrer-policy"]).toBe("no-referrer");
     await page.goto(response.headers().location);
-    await expect(page.getByRole("alert")).toContainText(
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
       "start a fresh sign-in",
     );
     await expect(
