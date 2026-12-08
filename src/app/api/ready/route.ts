@@ -1,4 +1,4 @@
-import { json } from "@/lib/http";
+import { json, logServerError } from "@/lib/http";
 import { store } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -7,13 +7,7 @@ export async function GET() {
     await store().read();
     return json({ status: "ready" });
   } catch (error) {
-    console.error(
-      JSON.stringify({
-        level: "error",
-        component: "readiness",
-        type: error instanceof Error ? error.name : "UnknownError",
-      }),
-    );
-    return json({ status: "unavailable" }, 503);
+    const requestId = logServerError(error, "readiness");
+    return json({ status: "unavailable", requestId }, 503, requestId);
   }
 }

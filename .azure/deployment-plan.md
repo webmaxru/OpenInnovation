@@ -1,6 +1,6 @@
 # Hackathon platform deployment
 
-Status: Awaiting approval - stage 5A image-only update; PostgreSQL cutover deferred
+Status: Validated
 
 ## Stage 5A follow-up plan (2026-12-08)
 
@@ -22,11 +22,20 @@ Status: Awaiting approval - stage 5A image-only update; PostgreSQL cutover defer
   The SQLite job in that run found an ambiguous test selector (Next's route
   announcer also has role=alert); the selector now scopes to the app's main
   region and passed three repeated local runs. Final PR CI must pass.
-- The operator was also asked to approve only an image update in the existing
-  subscription/region; no answer was available. No Azure mutation, image
-  publication, PostgreSQL provisioning or production cutover was performed.
-- Previous release evidence below remains historical, not Azure validation of
-  this follow-up image. Follow-up approval/validation/deployment remains pending.
+- Operator explicitly requested deployment of stage 5A on 2026-12-08.
+  Approval covers only the verified image update to the existing Container App;
+  no new resources, settings, credentials or data migration.
+- Follow-up CI and publishing run 48166550456 passed on the exact approved
+  commit and produced image
+  `ghcr.io/webmaxru/openinnovation@sha256:682b8725f058571292ccc9650e6b5dc5327dc29aa5d7c19ba0f39c5cb4d9884f`.
+- Image-only deployment completed successfully to revision
+  `openinnovation-dev--0000002`; the revision is active, receives 100% of
+  traffic and has a ready, running replica. `/api/health` and `/api/ready`
+  returned HTTP 200. The existing user-assigned identity, secret references,
+  environment variable names, scaling policy and two container-scoped Blob
+  Data Contributor assignments were verified after rollout.
+- No Bicep provisioning, secret changes, storage cutover or production data
+  migration occurred. Prior release evidence below remains historical.
 
 ## Intent
 
@@ -47,6 +56,13 @@ Do not introduce Azure Container Registry or store passwords in the application.
 
 ## All validation checks pass
 
+   - [x] Follow-up: Azure CLI/auth, Bicep compile, ARM validation and what-if
+     for the explicitly approved existing-target image update.
+   - [x] Follow-up: verify runtime Node.js 24 and unchanged least-privilege
+     storage roles; no new Azure resource or infrastructure change.
+   - [x] Follow-up: local release verification and PostgreSQL migration/browser
+     CI on the exact deployment commit.
+   - [x] Follow-up: recorded live deployment image and health/readiness checks.
    - [x] Core validation: CLI/auth, Bicep compilation, ARM validation, what-if.
    - [x] Azure Policy review: no inherited assignments returned for the target.
    - [x] Local build and application tests.
@@ -56,6 +72,45 @@ Do not introduce Azure Container Registry or store passwords in the application.
      package engines require >=24. Container Apps runs the supplied Linux image.
 
 ## 7: Validation Proof
+
+### Stage 5A image-only validation (2026-12-08)
+
+- Commit: `10c8b2d9ce624b7411876621a9886901b5451b80`.
+- GitHub CI: https://github.com/webmaxru/OpenInnovation/actions/runs/48159368312
+  passed both jobs: 38 unit/integration tests, four PostgreSQL 17 migration/
+  transaction tests, five E2E journeys on SQLite and PostgreSQL, lint,
+  typecheck and production build. Local `npm run verify` passed on this head.
+- Runtime: package requires Node >=24; all Docker stages use `node:24-alpine`.
+  Application runtime dependency audit previously reported zero advisories;
+  no runtime packages changed in stage 5A after that audit.
+- Azure command:
+  `validate-deployment.ps1 -Scope group -ResourceGroup rg-openinnovation-dev -Subscription d0b7d6ee-17bf-4c4f-b79d-4f6c2cb583fd`
+  with an ephemeral parameter file containing current non-secret settings and
+  explicit **non-deployable dummy** secret values: Azure CLI/auth, Bicep build,
+  ARM validate and what-if all completed successfully. The ephemeral file was
+  removed. No real secrets were read or substituted.
+- The ARM what-if uses the existing full-infrastructure template, not the
+  approved image-only update. It reported ten existing resources to deploy
+  (Container App, environment, identity, storage, containers, role assignments,
+  retention policy). These template changes exceed the approved scope and may
+  reset protected configuration; **do not apply the full Bicep template**.
+  Update only the Container App image on the existing revision/configuration.
+- Static RBAC review: no infrastructure file changes; app Blob Data Contributor
+  assignments remain scoped only to platform and media containers. Node 24
+  build and runtime stages are unchanged.
+- Live target read: `openinnovation-dev` provisioning state Succeeded, current
+  image was the previously published digest before rollout; the image-only
+  update deployed the verified Stage 5A digest to revision
+  `openinnovation-dev--0000002` with 100% traffic. The new replica is ready
+  and running; liveness and readiness endpoints return HTTP 200.
+- Post-deployment verification: user-assigned managed identity remains
+  attached; the existing environment variable names, secret references,
+  min/max replica settings and platform/media container-scoped Blob roles
+  remain unchanged. No infrastructure deployment, secret change, storage
+  cutover or application-state migration occurred.
+- This validation is for publishing/deploying the verified application image
+  only. It is not approval to create/replace Azure resources, change secrets or
+  switch production storage.
 
    Local: 35 tests and 4 Playwright journeys pass, typecheck/build pass, lint
    has no errors (CSS ordering warnings remain). The build has no dynamic-file

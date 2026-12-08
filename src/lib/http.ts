@@ -3,40 +3,57 @@ import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { DomainError, ensure } from "./domain";
 
-export function json(data: unknown, status = 200) {
+export function json(data: unknown, status = 200, requestId?: string) {
+  const headers = new Headers({
+    "Cache-Control": "no-store, private",
+    "X-Content-Type-Options": "nosniff",
+  });
+  if (requestId) headers.set("X-Request-ID", requestId);
   return NextResponse.json(data, {
     status,
-    headers: {
-      "Cache-Control": "no-store, private",
-      "X-Content-Type-Options": "nosniff",
-    },
+    headers,
   });
 }
+
+export function logServerError(
+  error: unknown,
+  component?: string,
+  requestId = randomUUID(),
+) {
+  console.error(
+    JSON.stringify({
+      level: "error",
+      ...(component ? { component } : {}),
+      requestId,
+      type: error instanceof Error ? error.name : "UnknownError",
+    }),
+  );
+  return requestId;
+}
+
 export function failure(error: unknown) {
+  const requestId = randomUUID();
   if (error instanceof DomainError)
-    return json({ error: error.message }, error.status);
+    return json({ error: error.message, requestId }, error.status, requestId);
   if (error instanceof ZodError)
     return json(
       {
         error: error.issues
           .map((i) => `${i.path.join(".")}: ${i.message}`)
           .join("; "),
+        requestId,
       },
       400,
-    );
-  const requestId = randomUUID();
-  console.error(
-    JSON.stringify({
-      level: "error",
       requestId,
-      type: error instanceof Error ? error.name : "UnknownError",
-    }),
-  );
+    );
+  logServerError(error, undefined, requestId);
   return json(
     {
       error: `The request could not be completed. Retry or contact support with reference ${requestId}.`,
+      requestId,
     },
     500,
+    requestId,
   );
 }
 export async function limitedJson(request: Request) {
