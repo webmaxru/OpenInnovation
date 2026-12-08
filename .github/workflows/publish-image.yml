@@ -14,12 +14,36 @@ permissions:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       IMAGE: ghcr.io/webmaxru/openinnovation:sha-${{ github.sha }}
+      TEST_POSTGRES_URL: postgresql://postgres:local-ci-only@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: npx playwright install --with-deps chromium
+      - name: Verify release source
+        run: npm run verify
+      - name: Verify PostgreSQL migration and browser lifecycle
+        run: npm run test:postgres && npm run test:e2e:postgres
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -51,6 +75,9 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:3000/ > homepage.html
           grep -q '<title>OpenInnovation</title>' homepage.html
           grep -q 'Ideas deserve a fair path to impact.' homepage.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/auth/config > auth.json
+          node -e 'const fs = require("node:fs"); const config = JSON.parse(fs.readFileSync("auth.json")); if(config.local || config.accounts.length) process.exit(1)'
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3000/api/ready)" = 503
       - name: Publish verified image
         shell: bash
         run: |
