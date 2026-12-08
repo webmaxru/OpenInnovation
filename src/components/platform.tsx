@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Event } from "@/lib/model";
+import { BrandMark, FjordChart } from "./brand";
 import { Community } from "./community";
 import { Competition } from "./competition";
 import { EventAdmin, EventEditor, OrganizationAdmin } from "./event-admin";
@@ -72,9 +73,7 @@ function Shell() {
       </a>
       <header className="app-header">
         <Link className="wordmark" href="/">
-          <span className="wordmark-mark" aria-hidden="true">
-            O
-          </span>
+          <BrandMark size={34} />
           OpenInnovation
         </Link>
         <button
@@ -97,8 +96,16 @@ function Shell() {
           </Link>
           {data?.user && (
             <>
-              <Link href="/dashboard">My workspace</Link>
-              <Link href="/notifications">
+              <Link
+                href="/dashboard"
+                aria-current={parts[0] === "dashboard" ? "page" : undefined}
+              >
+                My workspace
+              </Link>
+              <Link
+                href="/notifications"
+                aria-current={parts[0] === "notifications" ? "page" : undefined}
+              >
                 Inbox
                 {data.notifications.some((n) => !n.read) && (
                   <span
@@ -108,10 +115,22 @@ function Shell() {
                   />
                 )}
               </Link>
-              <Link href="/profile">{data.user.name}</Link>
+              <Link
+                href="/profile"
+                aria-current={parts[0] === "profile" ? "page" : undefined}
+              >
+                {data.user.name}
+              </Link>
             </>
           )}
-          {data?.user?.admin && <Link href="/admin">Organization</Link>}
+          {data?.user?.admin && (
+            <Link
+              href="/admin"
+              aria-current={parts[0] === "admin" ? "page" : undefined}
+            >
+              Organization
+            </Link>
+          )}
           {!data?.user ? (
             <Link href="/login" className="button compact">
               Sign in
@@ -133,7 +152,15 @@ function Shell() {
           )}
         </nav>
       </header>
-      <div className={event ? "app-layout" : "single-layout"}>
+      <div
+        className={
+          event
+            ? "app-layout"
+            : parts.length === 0
+              ? "single-layout landing-layout"
+              : "single-layout"
+        }
+      >
         {event && (
           <aside className="event-sidebar">
             <Link href="/events" className="back-link">
@@ -312,26 +339,23 @@ function Landing() {
             </Link>
           </div>
         </div>
-        <section className="lifecycle" aria-label="Event lifecycle">
-          <div>
-            <span>01</span>
-            <h2>Find your people</h2>
-            <p>Register, explore challenges and form a team with consent.</p>
-          </div>
-          <div>
-            <span>02</span>
-            <h2>Make it real</h2>
-            <p>
-              Keep working freely. Submit an immutable version when you are
-              ready.
-            </p>
-          </div>
-          <div>
-            <span>03</span>
-            <h2>Give every idea a fair review</h2>
-            <p>Assigned judges, clear criteria and human-approved results.</p>
-          </div>
-        </section>
+        <FjordChart />
+      </section>
+      <section className="lifecycle" aria-label="Event lifecycle">
+        <div>
+          <h2>Find your people</h2>
+          <p>Register, explore challenges and form a team with consent.</p>
+        </div>
+        <div>
+          <h2>Make it real</h2>
+          <p>
+            Keep working freely. Submit an immutable version when you are ready.
+          </p>
+        </div>
+        <div>
+          <h2>Give every idea a fair review</h2>
+          <p>Assigned judges, clear criteria and human-approved results.</p>
+        </div>
       </section>
       <section className="section">
         <div className="section-heading">
@@ -650,56 +674,63 @@ function Login() {
       .catch((e: Error) => setError(e.message));
   }, []);
   return (
-    <section className="sign-in">
-      <h1>A place for your next idea.</h1>
-      <p>
-        Use your organization account to join events, build with a team, or run
-        your innovation program.
-      </p>
-      {loginError && (
-        <p role="alert">
-          {loginError === "expired"
-            ? "Your sign-in attempt expired or is no longer valid. Continue with Microsoft to start a fresh sign-in."
-            : "Microsoft sign-in could not be completed. Try again, or contact the platform operator if this continues."}
+    <div className="sign-in-layout">
+      <section className="sign-in">
+        <h1>A place for your next idea.</h1>
+        <p>
+          Use your organization account to join events, build with a team, or
+          run your innovation program.
         </p>
-      )}
-      <a className="button" href="/api/auth/login">
-        Continue with Microsoft
-      </a>
-      {error && <p role="alert">{error}</p>}
-      {accounts.length > 0 && (
-        <div className="local-accounts">
-          <h2>Local rehearsal accounts</h2>
-          <p>
-            Synthetic identities for local development only. These controls are
-            disabled in production.
+        {loginError && (
+          <p role="alert">
+            {loginError === "expired"
+              ? "Your sign-in attempt expired or is no longer valid. Continue with Microsoft to start a fresh sign-in."
+              : "Microsoft sign-in could not be completed. Try again, or contact the platform operator if this continues."}
           </p>
-          {accounts.map((a) => (
-            <button
-              key={a.id}
-              className="button secondary"
-              type="button"
-              onClick={async () => {
-                try {
-                  const response = await fetch("/api/auth/local", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ userId: a.id }),
-                  });
-                  const result = await response.json();
-                  if (!response.ok) throw new Error(result.error);
-                  await reload();
-                  router.push("/dashboard");
-                } catch (e) {
-                  setError(e instanceof Error ? e.message : "Sign-in failed.");
-                }
-              }}
-            >
-              {a.name}
-            </button>
-          ))}
-        </div>
-      )}
-    </section>
+        )}
+        <a className="button" href="/api/auth/login">
+          Continue with Microsoft
+        </a>
+        {error && <p role="alert">{error}</p>}
+        {accounts.length > 0 && (
+          <div className="local-accounts">
+            <h2>Local rehearsal accounts</h2>
+            <p>
+              Synthetic identities for local development only. These controls
+              are disabled in production.
+            </p>
+            {accounts.map((a) => (
+              <button
+                key={a.id}
+                className="button secondary"
+                type="button"
+                onClick={async () => {
+                  try {
+                    const response = await fetch("/api/auth/local", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ userId: a.id }),
+                    });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.error);
+                    await reload();
+                    router.push("/dashboard");
+                  } catch (e) {
+                    setError(
+                      e instanceof Error ? e.message : "Sign-in failed.",
+                    );
+                  }
+                }}
+              >
+                {a.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+      <div className="sign-in-panel">
+        <FjordChart />
+      </div>
+    </div>
   );
 }

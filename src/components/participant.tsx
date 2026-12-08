@@ -49,7 +49,7 @@ export function Participant({ event, tab }: { event: Event; tab: string }) {
     <>
       <div className="page-heading">
         <div>
-          <Badge>{event.status}</Badge>
+          {event.status !== "published" && <Badge>{event.status}</Badge>}
           <h1>{event.title}</h1>
           <p>{event.summary}</p>
         </div>

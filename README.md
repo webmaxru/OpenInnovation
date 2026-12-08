@@ -54,3 +54,9 @@ Repository visibility is public. The name OpenInnovation does not itself select 
 Next.js/React provides participant, organizer, judge/chair and organization-admin workspaces. Authorization and commands run on the server. SQLite is used only locally; Azure uses private, versioned Blob Storage with optimistic transactional writes and managed identity. Managed sign-in uses Entra OIDC with PKCE.
 
 The production image includes FFmpeg and image sanitization. CI checks types, business invariants, persistence and browser journeys. GHCR supplies digest-pinned images to Azure Container Apps, with no ACR. Before collecting real participant data, complete the operational/privacy gates in the delivery guide; a successful deployment alone does not satisfy them.
+
+## Design and brand
+
+The interface follows a "fjords" theme: a nautical-chart world built around a U-valley cross-section with one red sounding dot. See `PRODUCT.md` for the product record and `DESIGN.md` for tokens and rules. Fonts (Schibsted Grotesk, Spectral Italic) are self-hosted in `src/app/fonts/` under the SIL Open Font License; the licence texts sit beside them.
+
+Logo, favicons, app icons and the Open Graph, Twitter and GitHub social-preview images are generated from one script: run `npm run brand` to rebuild them (outputs land in `public/brand/`, `public/icons/` and `src/app/`). GitHub does not read the social preview from the repository, so upload `public/brand/github-social-preview.png` under the repository's Settings > Social preview.
