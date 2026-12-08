@@ -1,6 +1,6 @@
 # Delivery backlog and verification
 
-This is a plan for subsequent implementation, not a claim that work has begun. Priorities refer to [the feature catalog](01-product-requirements.md). Estimates are initial planning ranges and must be revised after prototype and technical spikes.
+This backlog guides the implementation beyond the initial technical foundation. Priorities refer to [the feature catalog](01-product-requirements.md). Estimates are initial planning ranges and must be revised after prototype and technical spikes.
 
 ## Release boundaries
 

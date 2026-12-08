@@ -1,0 +1,80 @@
+# Technical foundation
+
+This is the first implementation slice, not the R1 operational pilot. It adds a
+small Next.js application, a health endpoint, a production container image, CI
+checks, and an Azure Container Apps deployment template.
+
+## Run locally
+
+Requirements: Node.js 24 and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`. The health endpoint is `GET /api/health` and
+returns `{"status":"ok"}`. Use `npm run lint`, `npm run typecheck`, and
+`npm run build` for local verification.
+
+## Build and deploy to Azure
+
+Build the image and push it to a container registry Azure Container Apps can
+pull from. The image reference can then be passed to the Bicep deployment:
+
+```sh
+az login
+az account set --subscription <subscription-id>
+az group create --name <resource-group> --location <azure-region>
+
+az deployment group create \
+  --resource-group <resource-group> \
+  --template-file infra/main.bicep \
+  --parameters appName=<unique-lowercase-name> image=<registry>/<image>:<tag>
+```
+
+The deployment returns the app URL. For a private registry, configure registry
+authentication before deploying; the template intentionally contains no
+registry credentials. Do not publish a private application's image publicly
+just to avoid configuring authentication.
+
+The template creates only a Consumption-plan Container Apps environment and
+one externally reachable web app. It sets minimum replicas to zero, caps
+scale-out at two by default, uses a small 0.25-vCPU/0.5-GiB container, and
+disables environment log collection to avoid an always-on logging bill. The
+first request after scale-to-zero can be slower while a replica starts. Increase
+the replica minimum and enable appropriately retained logs before a production
+pilot; both choices can add recurring cost.
+
+The app has no sign-in or participant-data endpoints yet. It is not ready for
+real users or sensitive information. Authentication, PostgreSQL, private
+object storage, durable jobs, secrets, audit, backup/recovery, and monitoring
+remain future work. No Azure resources are provisioned by this repository.
+
+## Idle-cost boundary
+
+Container Apps Consumption incurs no replica resource charges when the app
+scales to zero. This does **not** make a complete application free while idle:
+HTTP requests, registry storage, networking, data services, backups, logs, and
+other provisioned resources can still cost money. Azure's monthly Consumption
+free grants are subscription-scoped and can change; confirm current pricing
+for the chosen region and subscription.
+
+PostgreSQL Flexible Server is not included in this stage. For disposable
+development environments, Azure supports manually stopping its compute; the
+server can automatically start again after seven days, and storage/backups can
+continue to incur charges. A stopped database also makes the app unavailable
+until it is started. Do not use manual stop/start as an operational strategy
+for a live event. Production database sizing, network isolation, durability,
+backup, and recovery need explicit decisions before data is stored.
+
+References: [Container Apps billing](https://learn.microsoft.com/azure/container-apps/billing),
+[Container Apps scaling](https://learn.microsoft.com/azure/container-apps/scale-app),
+[PostgreSQL Flexible Server stop/start](https://learn.microsoft.com/azure/postgresql/configure-maintain/how-to-stop-server).
+
+## Next milestone
+
+Resolve the pilot identity provider and organization access policy, then add
+managed OIDC and the organization/event-scoped authorization foundation before
+building participant, admin, or judge workflows. Follow the P0 dependency order
+in [the delivery backlog](07-delivery-and-verification.md).
