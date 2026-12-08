@@ -1,6 +1,7 @@
 .git
 .github
 .next
+.azure
 node_modules
 coverage
 .env

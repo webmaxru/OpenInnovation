@@ -1,0 +1,72 @@
+name: Publish container image
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - "container-*"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGE: ghcr.io/webmaxru/openinnovation:sha-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: ${{ env.IMAGE }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+      - name: Smoke test production image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --detach --name openinnovation-smoke \
+            --publish 127.0.0.1:3000:3000 "$IMAGE"
+          if ! curl --fail --silent --show-error --retry 30 --retry-all-errors \
+            --connect-timeout 2 --max-time 5 --retry-delay 2 --retry-max-time 120 \
+            http://127.0.0.1:3000/api/health > health.json; then
+            docker logs openinnovation-smoke
+            exit 1
+          fi
+          node -e 'const fs = require("node:fs"); if (fs.readFileSync("health.json", "utf8") !== "{\"status\":\"ok\"}") process.exit(1)'
+          curl --fail --silent --show-error http://127.0.0.1:3000/ > homepage.html
+          grep -q '<title>OpenInnovation</title>' homepage.html
+          grep -q 'Ideas deserve a fair path to impact.' homepage.html
+      - name: Publish verified image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker push "$IMAGE"
+          docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE" > image-reference.txt
+          echo '### Container image' >> "$GITHUB_STEP_SUMMARY"
+          cat image-reference.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-reference
+          path: image-reference.txt
+          if-no-files-found: error
+      - name: Stop smoke-test container
+        if: always()
+        run: |
+          if docker container inspect openinnovation-smoke > /dev/null 2>&1; then
+            docker rm --force openinnovation-smoke
+          fi
