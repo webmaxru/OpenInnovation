@@ -113,6 +113,25 @@ CPU/memory during video processing and credential expiration. Rotate the OIDC
 secret before expiry. Signing-key rotation intentionally invalidates sessions.
 An operator backup role is separate from the app's container-scoped permissions.
 
+## Executed deployment checks
+
+The release verification tools are independent of the deployed application:
+
+```powershell
+node scripts\verify-deployment.mjs https://openinnovation-dev.proudsky-1e27135f.northeurope.azurecontainerapps.io
+npx tsx scripts\verify-storage.ts https://oig7tunok4vxy6e.blob.core.windows.net/
+```
+
+Both have been run against the deployed environment. The first is read-only
+apart from starting an unauthenticated login transaction. The second requires
+an authorized operator's Azure CLI login and temporary Blob Data Contributor
+access on the `platform` container. Allow RBAC to propagate before running.
+It writes only a random `validation-*.json` blob, exercises concurrent
+transactions and ETag-protected version restoration, then deletes that test
+blob. Synthetic versions remain subject to the configured 30-day retention.
+It never restores or changes `state.json`. Revoke temporary operator access
+afterward. These commands do not bypass interactive Entra consent.
+
 References: [Container Apps billing](https://learn.microsoft.com/azure/container-apps/billing),
 [Blob versioning](https://learn.microsoft.com/azure/storage/blobs/versioning-overview),
 [Entra authorization code flow](https://learn.microsoft.com/entra/identity-platform/v2-oauth2-auth-code-flow).

@@ -1,6 +1,6 @@
 # Hackathon platform deployment
 
-Status: Validated
+Status: Deployed - interactive identity verification pending
 
 ## Intent
 
@@ -77,8 +77,52 @@ Validation completed 2026-12-08, approximately 19:00 UTC.
 - Desktop/mobile evidence inspected; infrastructure prepared using the existing
   Bicep recipe and official ARM schema documentation (docs connector unavailable).
 - Entra web application registered for the existing canonical callback URL.
-- Pending: credential provisioning, exact
-  image publishing, deployment and live readiness/auth/persistence checks.
+- Linux CI and image-publishing verification passed after pinning the runner to
+  Ubuntu 24.04, which is supported by the pinned Playwright version.
+- Deployed successfully; live readiness/auth-policy/storage/restart checks pass.
+- Real account callback/session verification is blocked at Entra's native consent
+  screen. The operator must decide that consent; it has not been auto-accepted.
+
+## Deployment evidence (2026-12-08)
+
+- Application source: `db4e7b0` (later commits add only verification tools/docs).
+- Build/publish run: https://github.com/webmaxru/OpenInnovation/actions/runs/48138038674
+- CI run: https://github.com/webmaxru/OpenInnovation/actions/runs/48138046924
+- Image: `ghcr.io/webmaxru/openinnovation@sha256:4d2b5fe7ae620fb91183e00dc9a585db8f373891be2c0e9b79e4e97d955bdc57`
+- ARM deployment: `hackathon-platform-release`, `Succeeded`.
+- Revision: `openinnovation-dev--0000001`, active and Healthy.
+- Endpoint: https://openinnovation-dev.proudsky-1e27135f.northeurope.azurecontainerapps.io
+- Actual release parameters revalidated before apply. Secure parameter staging
+  and encrypted local credential staging removed after success.
+- OIDC credential expiration: 2027-06-06; rotate before expiry.
+
+### Live verification
+
+- Homepage, security headers, liveness and durable readiness: PASS.
+- Production synthetic-auth configuration and login rejection: PASS.
+- Anonymous projection and unauthorized/cross-origin mutations: PASS.
+- Entra discovery, PKCE challenge, canonical callback and protected flow cookie:
+  PASS. Browser reached the expected Entra consent screen; real account login
+  has NOT been completed.
+- Both app identity role assignments exist on the exact platform/media
+  containers. Public blobs and shared keys disabled, TLS 1.2: PASS.
+- Versioning and 30-day blob/container soft-delete policies: PASS.
+- Live Azure SDK concurrency, fresh-client persistence, version restoration and
+  retention of the previous state: PASS on a separate random validation blob.
+  Temporary operator role removed after rehearsal. Synthetic historical versions
+  follow the retention policy; real application state was not modified.
+- Revision restarted successfully; all HTTP/identity-policy checks passed again.
+- Runtime dependency audit: zero advisories after upgrading sharp to 0.35.6.
+- Desktop/mobile screenshots inspected. Incumbent green/Arial identity retained;
+  the font detector's generic saturation warning is not a regression.
+
+### Remaining launch gates
+
+This is a deployed small-event pilot, not an enterprise-complete or
+governance-approved public service. See `docs/10-implementation-stages.md` for
+unimplemented roadmap features and operational/privacy gates. The native Entra
+consent decision and first real administrator login remain a human prerequisite
+before an authenticated production walkthrough can be completed.
 
 ## Validation and deployment
 
