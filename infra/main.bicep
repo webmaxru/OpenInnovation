@@ -14,6 +14,9 @@ param image string
 @description('Canonical HTTPS origin registered as the OIDC callback origin.')
 param appOrigin string
 
+@description('Name of the issued Container Apps environment managed certificate for the appOrigin hostname. Omit for the default Azure hostname.')
+param managedCertificateName string = ''
+
 @description('Single-tenant Entra application client ID.')
 param oidcClientId string
 
@@ -189,6 +192,13 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
         allowInsecure: false
         targetPort: 3000
         transport: 'auto'
+        customDomains: empty(managedCertificateName) ? null : [
+          {
+            name: parseUri(appOrigin).host
+            bindingType: 'SniEnabled'
+            certificateId: resourceId('Microsoft.App/managedEnvironments/managedCertificates', environmentName, managedCertificateName)
+          }
+        ]
         traffic: [
           {
             latestRevision: true
@@ -290,6 +300,8 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
   }
 }
 
-output appUrl string = 'https://${app.properties.configuration.ingress.fqdn}'
+output appUrl string = empty(managedCertificateName) ? 'https://${app.properties.configuration.ingress.fqdn}' : appOrigin
+output ingressFqdn string = app.properties.configuration.ingress.fqdn
+output customDomainVerificationId string = app.properties.customDomainVerificationId
 output storageAccountName string = storage.name
 output blobEndpoint string = storage.properties.primaryEndpoints.blob

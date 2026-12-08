@@ -2,6 +2,15 @@
 
 Status: Validated
 
+## Custom domain follow-up
+
+Add the requested hostname to the existing `openinnovation-dev` Container App in
+North Europe. Publish only its DNS-only CNAME and Azure ownership TXT in
+Cloudflare; bind an Azure-managed certificate before switching the canonical
+origin. Keep existing Entra web redirects and add the new callback. Parameterize
+the binding for future infrastructure deployments. Do not redeploy the full
+foundation, change the image, or rotate credentials for this cutover.
+
 ## Stage 5A follow-up plan (2026-12-08)
 
 - MODIFY the existing Container App only by deploying a verified image.
@@ -56,6 +65,8 @@ Do not introduce Azure Container Registry or store passwords in the application.
 
 ## All validation checks pass
 
+   - [x] Domain cutover: compile both Bicep entry points, ARM validate/what-if,
+     review existing role scopes, runtime, applicable policies and live baseline.
    - [x] Follow-up: Azure CLI/auth, Bicep compile, ARM validation and what-if
      for the explicitly approved existing-target image update.
    - [x] Follow-up: verify runtime Node.js 24 and unchanged least-privilege
@@ -72,6 +83,24 @@ Do not introduce Azure Container Registry or store passwords in the application.
      package engines require >=24. Container Apps runs the supplied Linux image.
 
 ## 7: Validation Proof
+
+### Custom hostname
+
+2026-12-08 23:00 UTC: both Bicep builds passed. `validate-deployment.ps1
+-Scope group` passed ARM validation and what-if on the existing target with
+dummy secrets. The full template preview includes unrelated changes and is
+**not** applied. The existing Node 24 image passed `verify-deployment.mjs` on
+the Azure hostname. No inherited policies were returned; the app identity
+retains only the two container-scoped Blob roles. Public DNS returned the
+direct CNAME and matching Azure ownership TXT before binding.
+
+Azure issued the managed certificate and bound `openinnovation.salnikov.no`
+with SNI. ARM what-if with `.azure/dev-domain.json` resolved the same host
+and certificate ID as the live binding. Both Entra web callbacks remain
+registered. Revision `openinnovation-dev--0000004` uses the same image digest
+as `0000003`, is healthy and receives 100% of traffic. The live deployment
+smoke test passed on the new origin, including durable readiness, same-origin
+checks and the Entra redirect. Interactive sign-in was not repeated.
 
 ### Stage 5A image-only validation (2026-12-08)
 

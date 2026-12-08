@@ -158,6 +158,39 @@ incur charges even when replicas scale to zero. The current environment has no
 persisted log collection; configure retained monitoring/budgets before live
 participant intake. Cold starts are expected. No recurring ACR charge is added.
 
+### Custom hostname (optional)
+
+For a new environment, deploy the app on its generated Azure hostname first.
+For an existing app, do not redeploy the foundation just to add a hostname.
+Set `$app`, `$rg`, `$environment` and `$domain` for the target deployment.
+
+1. Create a **DNS-only CNAME** for `$domain` pointing directly to the app's
+   `ingressFqdn` output, and a **TXT** at `asuid.$domain` containing its
+   `customDomainVerificationId` output. For an existing app, read these from
+   `properties.configuration.ingress.fqdn` and `properties.customDomainVerificationId`
+   with `az containerapp show`. Keep both records and the Cloudflare proxy off
+   so Azure can validate ownership and renew TLS.
+2. Once public DNS resolves, add the hostname and issue/bind the managed certificate:
+
+   ```powershell
+   az containerapp hostname add -g $rg -n $app --hostname $domain
+   az containerapp hostname bind -g $rg -n $app --hostname $domain --environment $environment --validation-method CNAME
+   ```
+
+3. Check HTTPS on `/api/ready`. Add `https://<domain>/api/auth/callback` to the
+   Entra application's **Web** redirects without removing existing URIs. Then
+   switch only the canonical origin with
+   `az containerapp update -g $rg -n $app --set-env-vars "APP_ORIGIN=https://$domain"`.
+   Use the new hostname for sign-in and writes; cookies are host-specific.
+4. For subsequent Bicep deployments, set `appOrigin` to `https://<domain>` (no
+   trailing slash) and `managedCertificateName` to the final segment of the
+   bound `certificateId` from `az containerapp hostname list -g $rg -n $app`.
+   The current deployment stores these two non-secret settings in
+   [`.azure/dev-domain.json`](../.azure/dev-domain.json). Pass this file **after**
+   the base parameters, e.g. `--parameters @base.json @.azure/dev-domain.json`
+   (quote the `@...` arguments in PowerShell). Other environments can supply
+   their own values or omit the certificate for the default Azure hostname.
+
 ## Release and recovery
 
 Verify homepage, health/readiness, unauthorized endpoints, production local-auth
@@ -184,7 +217,7 @@ An operator backup role is separate from the app's container-scoped permissions.
 The release verification tools are independent of the deployed application:
 
 ```powershell
-node scripts\verify-deployment.mjs https://openinnovation-dev.proudsky-1e27135f.northeurope.azurecontainerapps.io
+node scripts\verify-deployment.mjs https://openinnovation.salnikov.no
 npx tsx scripts\verify-storage.ts https://oig7tunok4vxy6e.blob.core.windows.net/
 ```
 

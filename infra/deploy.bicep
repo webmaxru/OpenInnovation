@@ -15,6 +15,8 @@ param appName string
 param image string
 
 param appOrigin string
+@description('Issued environment managed certificate name for appOrigin. Omit for the default Azure hostname.')
+param managedCertificateName string = ''
 param oidcClientId string
 param oidcTenantId string = tenant().tenantId
 param bootstrapAdminObjectId string
@@ -50,6 +52,7 @@ module foundation './main.bicep' = {
     appName: appName
     image: image
     appOrigin: appOrigin
+    managedCertificateName: managedCertificateName
     oidcClientId: oidcClientId
     oidcTenantId: oidcTenantId
     bootstrapAdminObjectId: bootstrapAdminObjectId
@@ -61,4 +64,6 @@ module foundation './main.bicep' = {
 }
 
 output appUrl string = foundation.outputs.appUrl
+output ingressFqdn string = foundation.outputs.ingressFqdn
+output customDomainVerificationId string = foundation.outputs.customDomainVerificationId
 output storageAccountName string = foundation.outputs.storageAccountName
