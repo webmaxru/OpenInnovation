@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T23:20:09.000Z",
+  "title": "Design System: OpenInnovation",
+  "extensions": {
+    "colorMeta": {
+      "water-950": { "role": "primary", "displayName": "Abyss", "canonical": "#061a25", "tonalRamp": ["#000d17", "#132833", "#304552", "#4f6572", "#6f8694", "#91a9b8", "#b5cddd", "#dff2fe"] },
+      "water-900": { "role": "primary", "displayName": "Fjord Ink", "canonical": "#0a2230", "tonalRamp": ["#000d19", "#102836", "#2d4555", "#4c6575", "#6c8698", "#8ea9bb", "#b2cee0", "#dff2fe"] },
+      "water-800": { "role": "primary", "displayName": "Deep Fjord Blue", "canonical": "#103447", "tonalRamp": ["#000d18", "#03293b", "#23465a", "#43667b", "#63889e", "#85abc2", "#a9cfe7", "#def2fe"] },
+      "water-700": { "role": "primary", "displayName": "Tarn Blue", "canonical": "#17506a", "tonalRamp": ["#000d18", "#00293b", "#0c4862", "#326883", "#548aa6", "#76adcb", "#9ad2f1", "#ddf2fe"] },
+      "ink": { "role": "primary", "displayName": "Ink Text", "canonical": "#0a2230", "tonalRamp": ["#000d19", "#102836", "#2d4555", "#4c6575", "#6c8698", "#8ea9bb", "#b2cee0", "#dff2fe"] },
+      "glacier": { "role": "secondary", "displayName": "Glacier Teal", "canonical": "#5cc3c0", "tonalRamp": ["#000f0f", "#002c2b", "#034c4b", "#03706e", "#239492", "#50b8b5", "#77ddda", "#b4fffc"] },
+      "glacier-soft": { "role": "secondary", "displayName": "Glacier Soft", "canonical": "#86d8d5", "tonalRamp": ["#000f0e", "#002c2b", "#014d4b", "#116f6d", "#3e928f", "#63b5b3", "#88dad7", "#b3fffc"] },
+      "foam": { "role": "secondary", "displayName": "Foam", "canonical": "#e9f4f3", "tonalRamp": ["#060d0c", "#1f2726", "#3b4443", "#5a6363", "#7b8584", "#9da7a7", "#c1cccb", "#e6f1f0"] },
+      "beacon": { "role": "tertiary", "displayName": "Beacon Red", "canonical": "#c4412b", "tonalRamp": ["#210000", "#4b0400", "#7d0f00", "#ad2a14", "#d5513a", "#fe765d", "#ffb4a4", "#ffe9e4"] },
+      "beacon-text": { "role": "tertiary", "displayName": "Beacon Text", "canonical": "#a8341c", "tonalRamp": ["#210000", "#4a0700", "#7b1500", "#a7331b", "#cf583f", "#f77c62", "#feb4a3", "#fee9e4"] },
+      "beacon-bright": { "role": "tertiary", "displayName": "Beacon Bright", "canonical": "#e8664a", "tonalRamp": ["#200000", "#4a0700", "#7b1700", "#ac2d10", "#d35338", "#fc785b", "#ffb4a2", "#fee9e4"] },
+      "danger": { "role": "tertiary", "displayName": "Wine", "canonical": "#7c1d4a", "tonalRamp": ["#1f000c", "#490026", "#751544", "#9a3a63", "#c05c84", "#e77fa7", "#ffaecb", "#ffe7ef"] },
+      "white": { "role": "neutral", "displayName": "White", "canonical": "#ffffff", "tonalRamp": ["#0b0b0b", "#252525", "#424242", "#616161", "#828282", "#a5a5a5", "#c9c9c9", "#eeeeee"] },
+      "ground": { "role": "neutral", "displayName": "Glacial Ground", "canonical": "#eef3f2", "tonalRamp": ["#090c0b", "#222625", "#3f4342", "#5e6261", "#7f8382", "#a1a6a5", "#c5cac9", "#ebf0ef"] },
+      "ground-2": { "role": "neutral", "displayName": "Meltwater Sidebar", "canonical": "#e1eae9", "tonalRamp": ["#070d0c", "#202726", "#3c4443", "#5b6362", "#7c8483", "#9fa7a6", "#c2cbca", "#e8f1f0"] },
+      "panel": { "role": "neutral", "displayName": "Snowfield Panel", "canonical": "#f8fbfa", "tonalRamp": ["#0a0c0b", "#232625", "#404342", "#5f6261", "#808382", "#a3a6a5", "#c7cac9", "#ecefee"] },
+      "line": { "role": "neutral", "displayName": "Hairline", "canonical": "#c6d6d7", "tonalRamp": ["#030d0e", "#1b2829", "#384546", "#566465", "#778687", "#99a8a9", "#bdcdce", "#e2f2f3"] },
+      "line-strong": { "role": "neutral", "displayName": "Strong Hairline", "canonical": "#9fb6b9", "tonalRamp": ["#000e10", "#15292b", "#324649", "#516668", "#71878a", "#93aaad", "#b7ced1", "#dcf4f7"] },
+      "field-border": { "role": "neutral", "displayName": "Field Edge", "canonical": "#6d8c93", "tonalRamp": ["#000e13", "#0c2a30", "#2a474e", "#49676e", "#6a888f", "#8cacb3", "#afd0d7", "#d4f6fd"] },
+      "muted": { "role": "neutral", "displayName": "Slate Muted", "canonical": "#455e69", "tonalRamp": ["#000e16", "#112832", "#2e4650", "#4c6671", "#6d8793", "#8faab6", "#b2cedb", "#daf3ff"] },
+      "link": { "role": "neutral", "displayName": "Tarn Link", "canonical": "#0b6470", "tonalRamp": ["#000e12", "#002b31", "#014b55", "#1b6d79", "#438f9b", "#67b3bf", "#8cd7e5", "#cef7fe"] },
+      "link-hover": { "role": "neutral", "displayName": "Tarn Link Hover", "canonical": "#08454e", "tonalRamp": ["#000e12", "#002b32", "#104a53", "#356a74", "#578c96", "#79b0ba", "#9dd4df", "#cff7ff"] },
+      "on-dark": { "role": "neutral", "displayName": "On-dark", "canonical": "#c7dde0", "tonalRamp": ["#010e10", "#17282b", "#334648", "#526568", "#728789", "#95aaac", "#b8ced1", "#ddf3f6"] },
+      "on-dark-soft": { "role": "neutral", "displayName": "On-dark Soft", "canonical": "#9fbcc3", "tonalRamp": ["#000e13", "#10292f", "#2d474d", "#4c666d", "#6c888e", "#8eabb2", "#b2cfd6", "#d7f5fc"] },
+      "danger-wash": { "role": "neutral", "displayName": "Wine Wash", "canonical": "#f9eef3", "tonalRamp": ["#10090c", "#2a2226", "#483f43", "#675e62", "#897f84", "#aca2a6", "#d0c6cb", "#f6ebf0"] },
+      "green-ink": { "role": "neutral", "displayName": "Green Ink", "canonical": "#0d5a4a", "tonalRamp": ["#000f0a", "#002d23", "#024e3f", "#296f5e", "#4e917f", "#71b5a2", "#95dac6", "#bdffeb"] },
+      "green-wash": { "role": "neutral", "displayName": "Green Wash", "canonical": "#d8efe9", "tonalRamp": ["#010f0b", "#172925", "#334742", "#526661", "#738882", "#95aba5", "#b8cfc9", "#ddf4ee"] },
+      "amber-ink": { "role": "neutral", "displayName": "Amber Ink", "canonical": "#6f4708", "tonalRamp": ["#150800", "#361f00", "#5d3900", "#81581f", "#a47943", "#c99c65", "#eec088", "#ffebd4"] },
+      "amber-wash": { "role": "neutral", "displayName": "Amber Wash", "canonical": "#fbefd2", "tonalRamp": ["#110a00", "#2d240c", "#4b4129", "#6b6047", "#8c8167", "#afa489", "#d4c8ac", "#faeed1"] },
+      "badge-ink": { "role": "neutral", "displayName": "Badge Ink", "canonical": "#2c4a56", "tonalRamp": ["#000e16", "#0a2934", "#294753", "#486673", "#688895", "#8aabb9", "#aecfde", "#daf3ff"] },
+      "badge-wash": { "role": "neutral", "displayName": "Badge Wash", "canonical": "#dde8e8", "tonalRamp": ["#060d0d", "#1f2727", "#3b4444", "#5a6363", "#7b8585", "#9da7a7", "#c1cccc", "#e6f1f1"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Landing hero h1 only. Schibsted Grotesk 780, max 13ch; mobile clamp(40px, 11.5vw, 60px)." },
+      "headline": { "displayName": "Headline", "purpose": "Page h1." },
+      "title": { "displayName": "Title", "purpose": "Section h2 and contextual step headings (sidebar title, facts panel, event-row title)." },
+      "subtitle": { "displayName": "Subtitle", "purpose": "h3." },
+      "body": { "displayName": "Body", "purpose": "Paragraphs and reading text at 72ch, 1.6 line height." },
+      "lead": { "displayName": "Lead", "purpose": "Muted lead paragraph under a page heading, 62ch." },
+      "label": { "displayName": "Label", "purpose": "Form field labels, summary toggles; buttons use 15px/650." },
+      "caption": { "displayName": "Caption", "purpose": "Small print and definition terms in Slate Muted." },
+      "badge": { "displayName": "Badge", "purpose": "Status words, sentence case." },
+      "chart-numeral": { "displayName": "Chart Numeral", "purpose": "Spectral Italic 400 for operations-summary numbers and award placement; tabular numerals. Never bold." },
+      "chart-label": { "displayName": "Chart Label", "purpose": "Spectral Italic 400 annotation inside the fjord chart (\"Live work\", \"Official submission\") and depth figures." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "button-transition", "value": "background 0.15s ease-out, border-color 0.15s ease-out", "purpose": "The only interaction transition. Turned off under prefers-reduced-motion: reduce." },
+      { "name": "chart-drift", "value": "9s linear infinite, translateX by one wave period (58px)", "purpose": "Ambient drift of the glacier wave in the fjord chart. Runs only under prefers-reduced-motion: no-preference." },
+      { "name": "smooth-scroll", "value": "scroll-behavior: smooth", "purpose": "Root scrolling. Turned off under prefers-reduced-motion: reduce." }
+    ],
+    "breakpoints": [
+      { "name": "tablet", "value": "1050px" },
+      { "name": "mobile", "value": "720px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Fjord Ink fill, the default action on pale ground; hovers to Tarn Blue.",
+      "html": "<button class='ds-btn-primary' type='button'>Submit for review</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 20px; background: var(--water-900, #0a2230); color: #fff; border: 1px solid var(--water-900, #0a2230); border-radius: 3px; font-family: var(--font-body, 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif); font-size: 15px; font-weight: 650; line-height: 1.35; cursor: pointer; transition: background 0.15s ease-out, border-color 0.15s ease-out; } .ds-btn-primary:hover { background: var(--water-700, #17506a); border-color: var(--water-700, #17506a); } .ds-btn-primary:focus-visible { outline: 3px solid var(--link, #0b6470); outline-offset: 3px; } .ds-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Transparent with a Field Edge outline for the quieter action; hovers to Meltwater fill.",
+      "html": "<button class='ds-btn-secondary' type='button'>Save draft</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 20px; background: transparent; color: var(--water-900, #0a2230); border: 1px solid var(--field-border, #6d8c93); border-radius: 3px; font-family: var(--font-body, 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif); font-size: 15px; font-weight: 650; line-height: 1.35; cursor: pointer; transition: background 0.15s ease-out, border-color 0.15s ease-out; } .ds-btn-secondary:hover { background: var(--ground-2, #e1eae9); border-color: var(--water-700, #17506a); } .ds-btn-secondary:focus-visible { outline: 3px solid var(--link, #0b6470); outline-offset: 3px; } .ds-btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }"
+    },
+    {
+      "name": "On-dark Button",
+      "kind": "button",
+      "refersTo": "button-on-dark",
+      "description": "Glacier Teal action inside the header and hero on dark water; focus ring turns glacier.",
+      "html": "<div class='ds-on-dark'><button class='ds-btn-glacier' type='button'>Sign in</button></div>",
+      "css": ".ds-on-dark { padding: 20px; background: var(--water-900, #0a2230); } .ds-btn-glacier { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 20px; background: var(--glacier, #5cc3c0); color: var(--water-950, #061a25); border: 1px solid var(--glacier, #5cc3c0); border-radius: 3px; font-family: var(--font-body, 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif); font-size: 15px; font-weight: 650; line-height: 1.35; cursor: pointer; transition: background 0.15s ease-out, border-color 0.15s ease-out; } .ds-btn-glacier:hover { background: var(--glacier-soft, #86d8d5); border-color: var(--glacier-soft, #86d8d5); } .ds-btn-glacier:focus-visible { outline: 3px solid var(--glacier, #5cc3c0); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "White field with a Field Edge border, label above at 14px/650; focus switches the border to Tarn Link.",
+      "html": "<label class='ds-field'><span class='ds-field-label'>Project name</span><input class='ds-input' type='text' placeholder='Fjord ferry timetable'></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; max-width: 360px; font-family: var(--font-body, 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif); font-size: 14px; font-weight: 650; color: var(--ink, #0a2230); } .ds-input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; background: #fff; color: var(--ink, #0a2230); border: 1px solid var(--field-border, #6d8c93); border-radius: 3px; font-family: inherit; font-size: 16px; font-weight: 400; } .ds-input::placeholder { color: #587079; } .ds-input:hover { border-color: var(--water-700, #17506a); } .ds-input:focus-visible { border-color: var(--link, #0b6470); outline: 3px solid var(--link, #0b6470); outline-offset: 1px; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "A status word on a quiet wash: neutral, green (ready, recruiting, official version) and amber (pending). Never beacon red.",
+      "html": "<span class='ds-badge'>Draft</span> <span class='ds-badge ds-badge-green'>Recruiting</span> <span class='ds-badge ds-badge-amber'>Pending quorum</span>",
+      "css": ".ds-badge { display: inline-block; padding: 3px 9px; background: var(--badge-wash, #dde8e8); color: var(--badge-ink, #2c4a56); border-radius: 2px; font-family: var(--font-body, 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif); font-size: 12px; font-weight: 650; line-height: 1.5; } .ds-badge-green { background: var(--green-wash, #d8efe9); color: var(--green-ink, #0d5a4a); } .ds-badge-amber { background: var(--amber-wash, #fbefd2); color: var(--amber-ink, #6f4708); }"
+    },
+    {
+      "name": "Global Header",
+      "kind": "nav",
+      "refersTo": "app-header",
+      "description": "64px Fjord Ink bar with the simplified brand mark, wordmark, 14px nav links and a 2px Glacier Teal underline on the current page.",
+      "html": "<header class='ds-header'><a class='ds-wordmark' href='#'><svg width='34' height='34' viewBox='0 0 96 96' aria-hidden='true' focusable='false'><rect width='96' height='96' rx='22' fill='#103447'/><path d='M9 19H20V46a28 28 0 0 0 56 0V19H87' fill='none' stroke='#5cc3c0' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/><path d='M48 10V44' stroke='#e9f4f3' stroke-width='3.5' stroke-linecap='round'/><circle cx='48' cy='51' r='8' fill='#e8664a'/></svg>OpenInnovation</a><nav class='ds-global-nav'><a href='#' aria-current='page'>Events</a><a href='#'>Projects</a><a href='#'>Inbox</a><a class='ds-nav-cta' href='#'>Sign in</a></nav></header>",
+      "css": ".ds-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 64px; padding: 10px 24px; background: var(--water-900, #0a2230); color: #fff; font-family: var(--font-body, 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif); } .ds-wordmark { display: inline-flex; align-items: center; gap: 11px; color: #fff; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; } .ds-global-nav { display: flex; align-items: center; gap: 24px; font-size: 14px; } .ds-global-nav > a:not(.ds-nav-cta) { padding: 8px 0 6px; color: #bcd3d8; text-decoration: none; border-bottom: 2px solid transparent; } .ds-global-nav > a:not(.ds-nav-cta):hover { color: #fff; } .ds-global-nav > a[aria-current='page'] { color: #fff; border-bottom-color: var(--glacier, #5cc3c0); } .ds-nav-cta { padding: 8px 14px; background: var(--glacier, #5cc3c0); color: var(--water-950, #061a25); border-radius: 3px; font-size: 15px; font-weight: 650; text-decoration: none; transition: background 0.15s ease-out; } .ds-nav-cta:hover { background: var(--glacier-soft, #86d8d5); } .ds-wordmark:focus-visible, .ds-global-nav a:focus-visible { outline: 3px solid var(--glacier, #5cc3c0); outline-offset: 3px; }"
+    },
+    {
+      "name": "Event Route Line",
+      "kind": "nav",
+      "description": "The event sidebar as a coastal route: a 1px line with harbour-dot stops; the current stop fills beacon and its label goes 750 weight.",
+      "html": "<aside class='ds-sidebar'><a class='ds-back' href='#'>All events</a><h2>Fjord Ferry Hack</h2><span class='ds-sb-badge'>Recruiting</span><nav class='ds-route'><a href='#'>Overview</a><a href='#'>Projects</a><a href='#' aria-current='page'>Submission</a><a href='#'>Judging</a></nav><p class='ds-note'>Live work and official submissions are separate. Judges review only your submitted version.</p></aside>",
+      "css": ".ds-sidebar { box-sizing: border-box; width: 260px; padding: 34px 24px; background: var(--ground-2, #e1eae9); border-right: 1px solid var(--line, #c6d6d7); color: var(--ink, #0a2230); font-family: var(--font-body, 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif); } .ds-back { display: inline-block; margin-bottom: 18px; color: var(--link, #0b6470); font-size: 14px; } .ds-back:hover { color: var(--link-hover, #08454e); } .ds-sidebar h2 { margin: 18px 0 12px; font-size: 20px; font-weight: 700; letter-spacing: -0.022em; line-height: 1.15; } .ds-sb-badge { display: inline-block; padding: 3px 9px; background: var(--green-wash, #d8efe9); color: var(--green-ink, #0d5a4a); border-radius: 2px; font-size: 12px; font-weight: 650; line-height: 1.5; } .ds-route { position: relative; display: flex; flex-direction: column; gap: 2px; margin: 28px 0; padding-left: 26px; } .ds-route::before { content: ''; position: absolute; left: 5px; top: 18px; bottom: 18px; width: 1px; background: var(--line-strong, #9fb6b9); } .ds-route a { position: relative; padding: 8px 0; color: #1d3f50; text-decoration: none; } .ds-route a::before { content: ''; position: absolute; left: -26px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; box-sizing: border-box; background: var(--ground-2, #e1eae9); border: 1.5px solid var(--line-strong, #9fb6b9); border-radius: 50%; } .ds-route a:hover { color: var(--ink, #0a2230); text-decoration: underline; text-decoration-color: var(--glacier, #5cc3c0); text-decoration-thickness: 2px; } .ds-route a:focus-visible { outline: 3px solid var(--link, #0b6470); outline-offset: 3px; } .ds-route a[aria-current='page'] { color: var(--ink, #0a2230); font-weight: 750; } .ds-route a[aria-current='page']::before { background: var(--beacon, #c4412b); border-color: var(--beacon, #c4412b); } .ds-note { margin: 0; color: var(--muted, #455e69); font-family: var(--font-chart, Spectral, Georgia, 'Times New Roman', serif); font-style: italic; font-weight: 400; font-size: 15px; line-height: 1.55; }"
+    },
+    {
+      "name": "Official Receipt Plate",
+      "kind": "card",
+      "refersTo": "receipt-plate",
+      "description": "The official submission record: a square chart plate with beacon corner ticks; monospace only for the receipt ID and hash. The one place beacon frames a surface.",
+      "html": "<section class='ds-receipt'><h3>Official submission</h3><dl><dt>Version</dt><dd><span class='ds-r-badge'>Official version</span></dd><dt>Receipt ID</dt><dd class='ds-mono'>RCPT-7F3A-92C1</dd><dt>SHA-256</dt><dd class='ds-mono'>9b74c9897bac770ffc029102a200c5de</dd></dl></section>",
+      "css": ".ds-receipt { --tick: var(--beacon, #c4412b); --tick-length: 16px; box-sizing: border-box; max-width: 420px; padding: 32px; border: 1px solid var(--line-strong, #9fb6b9); border-radius: 0; color: var(--ink, #0a2230); font-family: var(--font-body, 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif); background: linear-gradient(var(--tick), var(--tick)) left top / var(--tick-length) 2px no-repeat, linear-gradient(var(--tick), var(--tick)) left top / 2px var(--tick-length) no-repeat, linear-gradient(var(--tick), var(--tick)) right top / var(--tick-length) 2px no-repeat, linear-gradient(var(--tick), var(--tick)) right top / 2px var(--tick-length) no-repeat, linear-gradient(var(--tick), var(--tick)) left bottom / var(--tick-length) 2px no-repeat, linear-gradient(var(--tick), var(--tick)) left bottom / 2px var(--tick-length) no-repeat, linear-gradient(var(--tick), var(--tick)) right bottom / var(--tick-length) 2px no-repeat, linear-gradient(var(--tick), var(--tick)) right bottom / 2px var(--tick-length) no-repeat, var(--panel, #f8fbfa); } .ds-receipt h3 { margin: 0 0 16px; font-size: 18px; font-weight: 680; letter-spacing: -0.012em; line-height: 1.15; } .ds-receipt dt { color: var(--muted, #455e69); font-size: 13px; } .ds-receipt dd { margin: 0 0 10px; } .ds-r-badge { display: inline-block; padding: 3px 9px; background: var(--green-wash, #d8efe9); color: var(--green-ink, #0d5a4a); border-radius: 2px; font-size: 12px; font-weight: 650; line-height: 1.5; } .ds-mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }"
+    },
+    {
+      "name": "Isobath Empty State",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "An unsounded stretch of water: Snowfield panel with six nested U-contour strokes anchored bottom-centre and masked to fade upward. No dashed box.",
+      "html": "<div class='ds-empty'><h3>No projects yet</h3><p>Teams appear here once they register a project for this event.</p><a class='ds-empty-btn' href='#'>Create a project</a></div>",
+      "css": ".ds-empty { position: relative; isolation: isolate; overflow: hidden; padding: 40px 24px; background: var(--panel, #f8fbfa); border: 1px solid var(--line, #c6d6d7); border-radius: 4px; text-align: center; color: var(--ink, #0a2230); font-family: var(--font-body, 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif); } .ds-empty::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 660'%3E%3Cg fill='none' stroke='%239fb6b9' stroke-width='1.5'%3E%3Cpath d='M80 0V410a240 240 0 0 0 480 0V0' stroke-opacity='.35'/%3E%3Cpath d='M130 0V410a190 190 0 0 0 380 0V0' stroke-opacity='.45'/%3E%3Cpath d='M170 0V410a150 150 0 0 0 300 0V0' stroke-opacity='.55'/%3E%3Cpath d='M200 0V410a120 120 0 0 0 240 0V0' stroke-opacity='.65'/%3E%3Cpath d='M230 0V410a90 90 0 0 0 180 0V0' stroke-opacity='.75'/%3E%3Cpath d='M260 0V410a60 60 0 0 0 120 0V0' stroke-opacity='.85'/%3E%3C/g%3E%3C/svg%3E\") no-repeat center bottom / 640px 660px; -webkit-mask-image: linear-gradient(to bottom, transparent 8%, #000 70%); mask-image: linear-gradient(to bottom, transparent 8%, #000 70%); pointer-events: none; } .ds-empty h3 { margin: 0 0 12px; font-size: 18px; font-weight: 680; letter-spacing: -0.012em; line-height: 1.15; } .ds-empty p { max-width: 58ch; margin: 0 auto 18px; color: var(--muted, #455e69); line-height: 1.6; } .ds-empty-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 11px 20px; color: var(--water-900, #0a2230); border: 1px solid var(--field-border, #6d8c93); border-radius: 3px; font-size: 15px; font-weight: 650; text-decoration: none; transition: background 0.15s ease-out, border-color 0.15s ease-out; } .ds-empty-btn:hover { background: var(--ground-2, #e1eae9); border-color: var(--water-700, #17506a); } .ds-empty-btn:focus-visible { outline: 3px solid var(--link, #0b6470); outline-offset: 3px; }"
+    },
+    {
+      "name": "Event Row",
+      "kind": "custom",
+      "description": "A ferry-timetable row: title and summary left; a Spectral Italic caption, date and 'View event' right. A 1px rule below; hover shifts to Snowfield and the title to Tarn Link.",
+      "html": "<a class='ds-event-row' href='#'><div><span class='ds-r-badge2'>Recruiting</span><h3>Fjord Ferry Hack</h3><p>A weekend to build tools for coastal logistics.</p></div><div class='ds-event-date'><span>Submission closes</span>12 Jun 2026, 18:00<strong>View event</strong></div></a>",
+      "css": ".ds-event-row { display: grid; grid-template-columns: 1fr 230px; gap: 30px; margin: 0 -16px; padding: 30px 16px; border-bottom: 1px solid var(--line, #c6d6d7); color: var(--ink, #0a2230); font-family: var(--font-body, 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif); text-decoration: none; } .ds-event-row:hover { background: var(--panel, #f8fbfa); } .ds-event-row:focus-visible { outline: 3px solid var(--link, #0b6470); outline-offset: -3px; } .ds-r-badge2 { display: inline-block; padding: 3px 9px; background: var(--green-wash, #d8efe9); color: var(--green-ink, #0d5a4a); border-radius: 2px; font-size: 12px; font-weight: 650; line-height: 1.5; } .ds-event-row h3 { margin: 13px 0 10px; font-size: 24px; font-weight: 680; letter-spacing: -0.012em; line-height: 1.15; } .ds-event-row:hover h3 { color: var(--link, #0b6470); } .ds-event-row p { margin: 0; color: var(--muted, #455e69); line-height: 1.6; } .ds-event-date { display: flex; flex-direction: column; align-self: center; gap: 4px; color: var(--muted, #455e69); font-size: 14px; } .ds-event-date > span { font-family: var(--font-chart, Spectral, Georgia, 'Times New Roman', serif); font-style: italic; font-weight: 400; font-size: 16px; } .ds-event-date strong { margin-top: 10px; color: var(--link, #0b6470); font-weight: 650; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Fjord Chart",
+    "overview": "OpenInnovation is drawn as a nautical chart of a glacial fjord with Norwegian coastal-route grammar: isobath contour lines, harbour markers, ferry-timetable rows, chart-plate corner ticks. The product's one rule becomes the one metaphor. Live work is the moving water surface; the official submission is a fixed plumb-line sounding that judges review. The signature is the glacial U-valley cross-section with nested depth contours and exactly one red sounding dot. It appears as the logo mark, the landing and sign-in chart, the empty-state ground and the social cards.\n\nThe surface strategy is deep water for chrome, pale ground for work. The header, hero and footer are fjord ink (#0a2230 / #061a25); every working page sits on a pale glacial ground (#eef3f2). The hero meets the ground at a wave edge. Inside the ground, structure comes from 1px rules, whitespace and type weight, not from stacked cards. The tone is calm, precise and unhurried: a chart you can read under deadline pressure. The pilot status is honest, so nothing is ornamented to imply scale.\n\nBeacon red is rare on purpose. Its meaning is \"this is the fixed, official record\"; the red sounding dot on the dark water is the reference image for it.",
+    "keyCharacteristics": [
+      "Dark fjord chrome (header, hero, footer) over pale glacial work ground; wave edge between them.",
+      "One typeface family for everything (Schibsted Grotesk); Spectral Italic 400 only as chart-margin annotation and big numerals.",
+      "Flat: no `box-shadow` and no `backdrop-filter` anywhere in the stylesheet. Depth is tonal (ink, ground, panel, ground-2) plus 1px lines.",
+      "Square-ish geometry: 2px/3px/4px radii; circles only for route markers, dots and avatars.",
+      "Event navigation is a vertical \"route line\" with harbour-dot stops.",
+      "Empty states are faint isobath contours fading upward, never dashed boxes."
+    ],
+    "rules": [
+      {
+        "name": "The Sounding Rule",
+        "body": "Beacon red means one thing: the fixed, official record. It appears in tiny doses: the sounding dot, receipt corner ticks, the final lifecycle harbour. Never use it for warnings, errors, calls to action, decoration or \"brand colour\".",
+        "section": "colors"
+      },
+      {
+        "name": "The Water and Ground Rule",
+        "body": "Dark water is chrome and hero; pale ground is work. Dark panels do not appear inside working pages, except the sign-in chart panel. Text on ground is Fjord Ink, Slate Muted or Tarn Link; glacier teal is never text on ground.",
+        "section": "colors"
+      },
+      {
+        "name": "The Wine-Is-Not-Red Rule",
+        "body": "Errors, destructive zones and required-field failures use Wine (#7c1d4a). If it could be mistaken for beacon, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Italic-Is-Chart Rule",
+        "body": "Spectral Italic 400 annotates the chart and states the numbers. Never bold, never faux-bold, never for headings that carry action, never for body paragraphs. (As built it also sets the sidebar's two-sentence note and the timeline label; recorded, not precedent.)",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Eyebrow Rule",
+        "body": "No kicker lines above headings, no numbered sections, no uppercase tracked labels, no gradient text. A heading starts the block.",
+        "section": "typography"
+      },
+      {
+        "name": "The Honest-Mono Rule",
+        "body": "Monospace appears only where the content is literally an identifier or hash. It is never a styling choice.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Water Rule",
+        "body": "Surfaces never gain a shadow, glow or blur, at rest or on hover. Hover changes colour (link colour, Snowfield fill, button fill) and nothing else.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep chrome on dark water (Fjord Ink #0a2230, Abyss #061a25) and all work on pale ground (#eef3f2); join them with the wave edge.",
+      "Do use Beacon Red only to mark the fixed, official record; keep it to dots, ticks and one numeral.",
+      "Do separate content with 1px `--line` rules, whitespace and weight. Use Snowfield (#f8fbfa) panels sparingly and never inside each other.",
+      "Do keep a 44px minimum control height (38px compact), 3px radius, visible 3px focus ring.",
+      "Do use Spectral Italic 400 for chart annotation and large numerals only, and enlarge chart text on small screens.",
+      "Do draw empty states as faint isobath contours fading upward.",
+      "Do respect `prefers-reduced-motion`; the only ambient motion is the chart's wave.",
+      "Do keep labels sentence case and headings tight (-0.012em to -0.032em)."
+    ],
+    "donts": [
+      "Don't use eyebrows or kickers, section numbers, uppercase tracked labels, or gradient text.",
+      "Don't use glassmorphism, blur, glow or any `box-shadow`.",
+      "Don't use side-stripe borders thicker than 1px. The one directional accent is the 2px current-page underline.",
+      "Don't build icon-card grids, hero-metric templates (big number, small label, gradient accent) or nested cards.",
+      "Don't use monospace as costume; it is for receipt IDs and hashes only.",
+      "Don't use the reflex fonts (Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, Space Grotesk) or any second sans.",
+      "Don't use Beacon Red for errors, warnings, buttons, links, badges or decoration; errors are Wine (#7c1d4a).",
+      "Don't use dashed boxes for empty states. (The single dashed container in the build is the file-upload area, a drop affordance, not a precedent.)",
+      "Don't set Spectral Italic bold, or use it for body copy or action headings."
+    ]
+  }
+}
