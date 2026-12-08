@@ -20,6 +20,15 @@ jobs:
       IMAGE: ghcr.io/webmaxru/openinnovation:sha-${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: npx playwright install --with-deps chromium
+      - name: Verify release source
+        run: npm run verify
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -51,6 +60,9 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:3000/ > homepage.html
           grep -q '<title>OpenInnovation</title>' homepage.html
           grep -q 'Ideas deserve a fair path to impact.' homepage.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/auth/config > auth.json
+          node -e 'const fs = require("node:fs"); const config = JSON.parse(fs.readFileSync("auth.json")); if(config.local || config.accounts.length) process.exit(1)'
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3000/api/ready)" = 503
       - name: Publish verified image
         shell: bash
         run: |

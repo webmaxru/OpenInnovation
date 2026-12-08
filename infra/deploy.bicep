@@ -14,6 +14,18 @@ param appName string
 @description('Immutable GHCR image reference, including its sha256 digest.')
 param image string
 
+param appOrigin string
+param oidcClientId string
+param oidcTenantId string = tenant().tenantId
+param bootstrapAdminObjectId string
+
+@secure()
+@minLength(43)
+param sessionSecret string
+
+@secure()
+param oidcClientSecret string
+
 @description('Registry username for a private image. Leave empty for public images.')
 param registryUsername string = ''
 
@@ -37,9 +49,16 @@ module foundation './main.bicep' = {
     location: location
     appName: appName
     image: image
+    appOrigin: appOrigin
+    oidcClientId: oidcClientId
+    oidcTenantId: oidcTenantId
+    bootstrapAdminObjectId: bootstrapAdminObjectId
+    sessionSecret: sessionSecret
+    oidcClientSecret: oidcClientSecret
     registryUsername: registryUsername
     registryPassword: registryPassword
   }
 }
 
 output appUrl string = foundation.outputs.appUrl
+output storageAccountName string = foundation.outputs.storageAccountName

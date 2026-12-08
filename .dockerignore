@@ -8,3 +8,8 @@ coverage
 .env.*
 !.env.example
 npm-debug.log*
+.data
+.impeccable
+test-results
+playwright-report
+*.secret.parameters.json

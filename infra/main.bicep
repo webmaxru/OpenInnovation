@@ -11,6 +11,25 @@ param appName string
 @description('Image reference in a registry accessible to Azure Container Apps.')
 param image string
 
+@description('Canonical HTTPS origin registered as the OIDC callback origin.')
+param appOrigin string
+
+@description('Single-tenant Entra application client ID.')
+param oidcClientId string
+
+@description('Entra tenant containing the application.')
+param oidcTenantId string = tenant().tenantId
+
+@description('Trusted Entra object ID of the initial organization administrator.')
+param bootstrapAdminObjectId string
+
+@secure()
+@minLength(43)
+param sessionSecret string
+
+@secure()
+param oidcClientSecret string
+
 @description('Registry username for a private image. Leave empty for public images.')
 param registryUsername string = ''
 
@@ -24,6 +43,91 @@ param registryPassword string = ''
 param maxReplicas int = 2
 
 var environmentName = '${appName}-env'
+
+resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+  name: '${appName}-identity'
+  location: location
+}
+
+resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
+  name: 'oi${uniqueString(resourceGroup().id, appName)}'
+  location: location
+  kind: 'StorageV2'
+  sku: {
+    name: 'Standard_LRS'
+  }
+  properties: {
+    accessTier: 'Hot'
+    minimumTlsVersion: 'TLS1_2'
+    supportsHttpsTrafficOnly: true
+    allowBlobPublicAccess: false
+    allowSharedKeyAccess: false
+    defaultToOAuthAuthentication: true
+    allowCrossTenantReplication: false
+  }
+}
+
+resource blobs 'Microsoft.Storage/storageAccounts/blobServices@2023-05-01' = {
+  parent: storage
+  name: 'default'
+  properties: {
+    isVersioningEnabled: true
+    deleteRetentionPolicy: {
+      enabled: true
+      days: 30
+    }
+    containerDeleteRetentionPolicy: {
+      enabled: true
+      days: 30
+    }
+  }
+}
+
+resource containers 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = [for name in ['platform', 'media']: {
+  parent: blobs
+  name: name
+  properties: {
+    publicAccess: 'None'
+  }
+}]
+
+resource blobAccess 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for (name, i) in ['platform', 'media']: {
+  scope: containers[i]
+  name: guid(containers[i].id, identity.id, 'blob-contributor')
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')
+    principalId: identity.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}]
+
+resource retention 'Microsoft.Storage/storageAccounts/managementPolicies@2023-05-01' = {
+  parent: storage
+  name: 'default'
+  properties: {
+    policy: {
+      rules: [
+        {
+          name: 'expire-old-versions'
+          enabled: true
+          type: 'Lifecycle'
+          definition: {
+            filters: {
+              blobTypes: ['blockBlob']
+            }
+            actions: {
+              version: {
+                delete: {
+                  daysAfterCreationGreaterThan: 30
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
 
 resource environment 'Microsoft.App/managedEnvironments@2024-03-01' = {
   name: environmentName
@@ -43,6 +147,13 @@ resource environment 'Microsoft.App/managedEnvironments@2024-03-01' = {
 resource app 'Microsoft.App/containerApps@2024-03-01' = {
   name: appName
   location: location
+  identity: {
+    type: 'UserAssigned'
+    userAssignedIdentities: {
+      '${identity.id}': {}
+    }
+  }
+  dependsOn: [blobAccess]
   tags: {
     application: 'OpenInnovation'
     environment: 'development'
@@ -51,12 +162,21 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
     managedEnvironmentId: environment.id
     configuration: {
       activeRevisionsMode: 'Single'
-      secrets: !empty(registryUsername) ? [
+      secrets: concat([
+        {
+          name: 'session-secret'
+          value: sessionSecret
+        }
+        {
+          name: 'oidc-client-secret'
+          value: oidcClientSecret
+        }
+      ], !empty(registryUsername) ? [
         {
           name: 'registry-password'
           value: registryPassword
         }
-      ] : []
+      ] : [])
       registries: !empty(registryUsername) ? [
         {
           server: split(image, '/')[0]
@@ -83,8 +203,8 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
           name: 'openinnovation'
           image: image
           resources: {
-            cpu: json('0.25')
-            memory: '0.5Gi'
+            cpu: json('0.5')
+            memory: '1Gi'
           }
           env: [
             {
@@ -95,17 +215,59 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
               name: 'PORT'
               value: '3000'
             }
+            {
+              name: 'APP_ORIGIN'
+              value: appOrigin
+            }
+            {
+              name: 'AZURE_CLIENT_ID'
+              value: identity.properties.clientId
+            }
+            {
+              name: 'AZURE_STORAGE_BLOB_ENDPOINT'
+              value: storage.properties.primaryEndpoints.blob
+            }
+            {
+              name: 'OIDC_TENANT_ID'
+              value: oidcTenantId
+            }
+            {
+              name: 'OIDC_CLIENT_ID'
+              value: oidcClientId
+            }
+            {
+              name: 'BOOTSTRAP_ADMIN_OBJECT_ID'
+              value: bootstrapAdminObjectId
+            }
+            {
+              name: 'SESSION_SECRET'
+              secretRef: 'session-secret'
+            }
+            {
+              name: 'OIDC_CLIENT_SECRET'
+              secretRef: 'oidc-client-secret'
+            }
           ]
           probes: [
             {
               type: 'Readiness'
               httpGet: {
-                path: '/api/health'
+                path: '/api/ready'
                 port: 3000
                 scheme: 'HTTP'
               }
               initialDelaySeconds: 5
               periodSeconds: 10
+            }
+            {
+              type: 'Liveness'
+              httpGet: {
+                path: '/api/health'
+                port: 3000
+                scheme: 'HTTP'
+              }
+              initialDelaySeconds: 20
+              periodSeconds: 30
             }
           ]
         }
@@ -118,7 +280,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
             name: 'http-requests'
             http: {
               metadata: {
-                concurrentRequests: '50'
+                concurrentRequests: '20'
               }
             }
           }
@@ -129,3 +291,5 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
 }
 
 output appUrl string = 'https://${app.properties.configuration.ingress.fqdn}'
+output storageAccountName string = storage.name
+output blobEndpoint string = storage.properties.primaryEndpoints.blob

@@ -1,0 +1,87 @@
+# Hackathon platform deployment
+
+Status: Validated
+
+## Intent
+
+Extend the existing Next.js application and Azure Container Apps deployment.
+Keep GHCR image publishing and the existing Azure region/resource boundary.
+Do not introduce Azure Container Registry or store passwords in the application.
+
+## Stages
+
+1. MVP: authenticated event administration, registration, projects and teams,
+   durable persistence, immutable submissions and participant dashboard.
+2. Competition: assignments, conflicts, weighted reviews, quorum, explicit
+   result approval/publication, notifications and audit.
+3. Community: ideas, discovery, comments/bookmarks, agenda, RSVP/waitlists,
+   surveys and operational reports.
+4. Release: automated policy/API/browser verification, production build,
+   deployment, restart/persistence and live smoke verification.
+
+## All validation checks pass
+
+   - [x] Core validation: CLI/auth, Bicep compilation, ARM validation, what-if.
+   - [x] Azure Policy review: no inherited assignments returned for the target.
+   - [x] Local build and application tests.
+   - [x] Role review: user-assigned app identity has Blob Data Contributor only
+     on platform/media containers, sufficient for SDK read/conditional write.
+   - [x] Runtime: all Docker stages use Node 24 Alpine; CI uses Node 24;
+     package engines require >=24. Container Apps runs the supplied Linux image.
+
+## 7: Validation Proof
+
+   Local: 35 tests and 4 Playwright journeys pass, typecheck/build pass, lint
+   has no errors (CSS ordering warnings remain). The build has no dynamic-file
+   tracing warnings after production paths were explicitly isolated.
+
+   Azure validation helper (`validate-deployment.ps1 -Scope group`, existing target):
+   CLI/auth/build/ARM validation/what-if all PASS. Preflight used the existing image
+   and explicitly non-deployable identity/secret placeholders. Actual credentials
+   and release image must be revalidated before apply.
+
+   What-if reviewed: eight new resources, two modified, no resource deletions.
+   The helper's textual counts include nested property changes; the reported
+   "Delete" markers are server-default/read-only properties, not deleted resources.
+   No existing application data store exists to migrate or overwrite.
+   Both Bicep entry points compile. Static role review confirms two
+   container-scoped Blob Data Contributor assignments to the app identity.
+
+Validation completed 2026-12-08, approximately 19:00 UTC.
+
+## Architecture and context
+
+- MODIFY the existing app `openinnovation-dev`, resource group
+  `rg-openinnovation-dev`, North Europe, Visual Studio Enterprise Subscription.
+- Retain public GHCR digest-pinned images and Azure Container Apps consumption
+  hosting. No ACR. Scale 0-2 replicas, 0.5 CPU / 1 GiB each for bounded FFmpeg
+  processing. Storage, version history, network and active compute incur costs.
+- Private Standard LRS Blob account, two containers, shared keys/public blobs
+  disabled; app user-assigned managed identity gets container-scoped Blob Data
+  Contributor. TLS 1.2, encryption at rest, 30-day version/soft-delete retention.
+- One JSON aggregate with ETag compare-and-swap, 16 MiB hard limit. SQLite WAL
+  locally only. This is a small-event pilot, not the proposed enterprise
+  PostgreSQL design; migration/load gates are documented in the delivery guide.
+- Single-tenant Entra OIDC authorization code + PKCE, signed HttpOnly cookies,
+  explicit bootstrap admin object ID. OIDC credential and signing key are
+  secure ARM parameters stored as Container App secrets, never checked in.
+- Production fails closed without storage/identity configuration; synthetic
+  login is disabled regardless of DEV_AUTH.
+- Use existing subscription/region under the user's autonomous deployment
+  request. Do not delete resources or change the repository's default branch.
+
+## Progress
+
+- Participant, competition and community code implemented.
+- 35 unit/integration tests, all 4 browser scenarios, typecheck and build pass.
+- Desktop/mobile evidence inspected; infrastructure prepared using the existing
+  Bicep recipe and official ARM schema documentation (docs connector unavailable).
+- Entra web application registered for the existing canonical callback URL.
+- Pending: credential provisioning, exact
+  image publishing, deployment and live readiness/auth/persistence checks.
+
+## Validation and deployment
+
+Use the existing Bicep/Azure CLI recipe. Validate application and infrastructure
+before deployment. Record actual deployment evidence and remaining operational
+limitations; do not equate a demo deployment with approval to collect real data.

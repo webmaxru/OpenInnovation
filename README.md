@@ -1,8 +1,10 @@
 # OpenInnovation
 
-**Stage 1: product and solution planning. The initial technical foundation is now implemented.**
+**A working small-event hackathon platform, with staged delivery and explicit production gates.**
 
-OpenInnovation is a proposed independently branded platform for running hackathons and innovation programs: discover an event, register, form a team, develop an idea, submit a project, judge it fairly, and publish results.
+OpenInnovation supports event administration, registration and waitlists, consent-based teams, private workspaces, immutable submissions, assigned human judging, independently approved results, ideas, social features, schedules and identified surveys.
+
+Start with [local setup and operations](docs/09-technical-foundation.md) and the [implemented stages and release limits](docs/10-implementation-stages.md). The documents below describe the broader product vision; they are not claims that every proposed enterprise feature is implemented.
 
 The plan is informed by a signed-in participant walkthrough of [Innovation Studio](https://innovation-studio.microsoft.com/) on **8 December 2026** using desktop Computer Use. Participant screens and accessible help were examined. Organizer, administrator, and judge interfaces were not accessible; their designs are explicit proposals, not claims about the reference implementation.
 
@@ -47,8 +49,8 @@ The walkthrough did not submit forms, change profile or registration values, sen
 
 Repository visibility is public. The name OpenInnovation does not itself select an open-source license; licensing is a separate decision. GHCR package visibility is configured independently and is not changed by the image-publishing workflow.
 
-## Technical foundation
+## Implementation
 
-The repository now includes a small Next.js application, a health endpoint, a production Docker image, CI checks, GHCR image publishing, and an Azure Container Apps Bicep template. The Azure template scales the web app to zero while idle and deliberately does not provision Azure Container Registry, a database, or other billable data services.
+Next.js/React provides participant, organizer, judge/chair and organization-admin workspaces. Authorization and commands run on the server. SQLite is used only locally; Azure uses private, versioned Blob Storage with optimistic transactional writes and managed identity. Managed sign-in uses Entra OIDC with PKCE.
 
-This is not yet a usable event platform and must not be used with real participant data. Local setup, Azure deployment, remaining security and data-service work, and idle-cost tradeoffs are documented in [the technical foundation](docs/09-technical-foundation.md).
+The production image includes FFmpeg and image sanitization. CI checks types, business invariants, persistence and browser journeys. GHCR supplies digest-pinned images to Azure Container Apps, with no ACR. Before collecting real participant data, complete the operational/privacy gates in the delivery guide; a successful deployment alone does not satisfy them.

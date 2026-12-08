@@ -1,112 +1,118 @@
-# Technical foundation
+# Technical setup and operations
 
-This is the first implementation slice, not the R1 operational pilot. It adds a
-small Next.js application, a health endpoint, a production container image, CI
-checks, and an Azure Container Apps deployment template.
+See [implementation stages](10-implementation-stages.md) for delivered features
+and the distinction between a hosted pilot and the enterprise roadmap.
 
-## Run locally
+## Local rehearsal
 
-Requirements: Node.js 24 and npm.
+Requirements: Node.js 24 or newer, npm, FFmpeg and FFprobe on PATH for videos.
+Copy `.env.example` to `.env.local`, generate a random signing secret with the
+command in that file, and set `SESSION_SECRET`. Then:
 
-```sh
+```powershell
 npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The health endpoint is `GET /api/health` and
-returns `{"status":"ok"}`. Use `npm run lint`, `npm run typecheck`, and
-`npm run build` for local verification.
+Open `http://localhost:3000`. With `DEV_AUTH=1`, the sign-in page exposes five
+**synthetic local-only** identities. Alex configures events and chairs judging;
+Sam and Robin build projects; Jordan judges; Casey independently publishes.
+Create separate browser profiles for realistic role separation.
 
-## Build and deploy to Azure
+Data survives restarts in `.data\platform.sqlite`; media is in `.data\media`.
+Do not use real participant data in rehearsals. Production unconditionally
+rejects local sign-in and SQLite fallback, even when `DEV_AUTH=1`.
 
-Images are published to **GitHub Container Registry (GHCR)**, not Azure Container
-Registry. The `Publish container image` workflow builds the Linux/amd64 production
-image, runs a container smoke test, and publishes
-`ghcr.io/webmaxru/openinnovation:sha-<full-commit-sha>`. It runs on pushes to
-`main`, `container-*` tags, or manual dispatch once the workflow is on the default
-branch. Its `image-reference` artifact contains the immutable digest reference
-to deploy. Publishing uses the workflow's `GITHUB_TOKEN`; no registry password
-is committed or needed for the build.
-
-Check the GHCR package's actual visibility independently of repository visibility;
-do not assume it is public or private. The workflow does not change package
-visibility. Already-public packages support anonymous Azure pulls. Changing a
-private package to public requires an explicit decision by the package owner.
-For private packages, use a dedicated classic token with only `read:packages`
-and access to the package. Do not persist a broad repository-write or
-package-write token in the running app just to make deployment easier.
-
-After downloading the image-reference artifact, deploy the digest with Azure CLI.
-The subscription-scoped entry point creates the resource group and invokes the
-app template; it does not require the resource group to exist:
-
-```sh
-az login
-az deployment sub create \
-  --subscription <subscription-id> \
-  --location <azure-region> \
-  --template-file infra/deploy.bicep \
-  --parameters resourceGroupName=<resource-group> location=<azure-region> \
-    appName=<unique-lowercase-name> \
-    image=ghcr.io/webmaxru/openinnovation@sha256:<digest>
+```powershell
+npm run lint
+npm run typecheck
+npm test
+npx playwright install chromium
+npm run test:e2e
+npm run build
 ```
 
-For a private package, additionally supply `registryUsername` and the secure
-`registryPassword` parameter through a protected deployment mechanism (for
-example, an ephemeral ARM parameters file populated from a secret environment
-variable). Never put the token in source control, command history, logs, or
-deployment outputs. The template stores it as a Container Apps secret and uses
-`passwordSecretRef` for GHCR authentication. Keep the token valid for future
-scale-from-zero and revision starts, not just initial deployment.
+Playwright starts and stops its own isolated test server and uses temporary
+synthetic data. Browser evidence is under `test-results`. CI uses Node 24 and
+installs Chromium/FFmpeg.
 
-Validate the template and review `az deployment sub what-if` before creating
-resources. The deployment returns an HTTPS app URL; check both the homepage and
-`/api/health`, plus the revision's health, after deployment.
+## Authentication and authorization
 
-For an existing resource group managed separately, `infra/main.bicep` remains
-available for resource-group-scoped deployments.
+Register a single-tenant Entra **web** application with redirect URI
+`https://<canonical-host>/api/auth/callback`. No Graph permission is required:
+only `openid profile` scopes. Set `OIDC_CLIENT_ID`, `OIDC_TENANT_ID`,
+`OIDC_CLIENT_SECRET`, `APP_ORIGIN` and a random `SESSION_SECRET`.
+`BOOTSTRAP_ADMIN_OBJECT_ID` identifies the trusted initial administrator by
+validated Entra object ID, never by an editable email address.
 
-The template creates only a Consumption-plan Container Apps environment and
-one externally reachable web app. It sets minimum replicas to zero, caps
-scale-out at two by default, uses a small 0.25-vCPU/0.5-GiB container, and
-disables environment log collection to avoid an always-on logging bill. The
-first request after scale-to-zero can be slower while a replica starts. Increase
-the replica minimum and enable appropriately retained logs before a production
-pilot; both choices can add recurring cost.
+Sessions last eight hours and use signed HttpOnly, SameSite=Lax cookies,
+Secure in production. Every request rechecks account status/session version.
+Event grants are explicit; registration and project membership cannot grant
+organizer/judge/publisher rights. Public projections exclude private drafts.
+Entra MFA and Conditional Access remain tenant responsibilities.
 
-The app has no sign-in or participant-data endpoints yet. It is not ready for
-real users or sensitive information. Authentication, PostgreSQL, private
-object storage, durable jobs, secrets, audit, backup/recovery, and monitoring
-remain future work. Publishing an image does not provision Azure resources;
-the Azure deployment is a separate, explicit operation.
+## Azure deployment
 
-## Idle-cost boundary
+Keep the existing `infra\main.bicep` resource-group recipe, or use
+`infra\deploy.bicep` to create the resource group at subscription scope.
+Required parameters are `appName`, immutable `image`, `appOrigin`,
+`oidcClientId`, `bootstrapAdminObjectId`, secure `oidcClientSecret` and
+secure `sessionSecret`; `oidcTenantId` defaults to the deployment tenant.
+Subscription deployments additionally require `resourceGroupName` and `location`.
 
-Container Apps Consumption incurs no replica resource charges when the app
-scales to zero. This does **not** make a complete application free while idle:
-HTTP requests, networking, data services, backups, logs, and
-other provisioned resources can still cost money. Azure's monthly Consumption
-free grants are subscription-scoped and can change; confirm current pricing
-for the chosen region and subscription. This deployment does not create an
-Azure Container Registry or incur its recurring registry charge. GHCR remains
-subject to [GitHub Packages billing](https://docs.github.com/billing/managing-billing-for-github-packages/about-billing-for-github-packages);
-do not assume all GitHub storage or Actions usage is permanently free.
+Run Bicep build, ARM validation and what-if before applying. Supply secrets
+through an access-controlled ephemeral ARM parameters file or deployment secret
+mechanism, never literal command history, source control or logs. `.gitignore`
+excludes `*.secret.parameters.json`. Container Apps stores these as secrets,
+and the running container receives secret references.
 
-PostgreSQL Flexible Server is not included in this stage. For disposable
-development environments, Azure supports manually stopping its compute; the
-server can automatically start again after seven days, and storage/backups can
-continue to incur charges. A stopped database also makes the app unavailable
-until it is started. Do not use manual stop/start as an operational strategy
-for a live event. Production database sizing, network isolation, durability,
-backup, and recovery need explicit decisions before data is stored.
+The `Publish container image` GitHub workflow builds a Linux/amd64 image,
+smoke-tests it, then publishes the full-SHA tag to GHCR. Its `image-reference`
+artifact supplies the immutable digest. Publishing does not deploy Azure.
+Feature branches can be explicitly dispatched without merging.
+
+GHCR visibility is independent of repository visibility. Public images use
+anonymous pulls. For private images supply `registryUsername` and secure
+`registryPassword` using a dedicated read:packages credential; do not reuse a
+broad write token. No Azure Container Registry is provisioned.
+
+The template provisions:
+
+- Existing scale-to-zero Container Apps environment/app, 0-2 replicas,
+  0.5 vCPU / 1 GiB per replica, HTTPS only.
+- A user-assigned managed identity with Blob Data Contributor scoped to the
+  application's `platform` and `media` containers.
+- Private Standard LRS Blob Storage, shared keys disabled, versioning and
+  30-day soft delete. Old versions expire after 30 days; current data does not.
+- `/api/health` for liveness and `/api/ready` for durable-storage readiness.
+
+The app uses ETag-conditional transactions on `platform/state.json`, not
+ephemeral container storage. Storage/network/version history and active compute
+incur charges even when replicas scale to zero. The current environment has no
+persisted log collection; configure retained monitoring/budgets before live
+participant intake. Cold starts are expected. No recurring ACR charge is added.
+
+## Release and recovery
+
+Verify homepage, health/readiness, unauthorized endpoints, production local-auth
+denial, OIDC redirect/cookie flags and revision image digest. Complete real Entra
+login with the operator's account before inviting participants. Recheck readiness
+after a revision restart.
+
+Before changes, record the previous image digest and storage version. Code
+rollback uses the previous compatible digest; do not roll back data casually.
+Restoring an older aggregate loses intervening registrations/submissions/reviews.
+Stop writes, retain the current blob as evidence, choose a known-good version,
+restore using its ETag condition, verify revision/receipts/asset hashes and
+permissions, then reopen traffic. Rehearse this in a separate validation blob
+before any production restoration. Media IDs are immutable; retain referenced
+bytes and their versions with the matching state.
+
+Monitor the aggregate's serialized size, storage failures, retry exhaustion,
+CPU/memory during video processing and credential expiration. Rotate the OIDC
+secret before expiry. Signing-key rotation intentionally invalidates sessions.
+An operator backup role is separate from the app's container-scoped permissions.
 
 References: [Container Apps billing](https://learn.microsoft.com/azure/container-apps/billing),
-[Container Apps scaling](https://learn.microsoft.com/azure/container-apps/scale-app),
-[PostgreSQL Flexible Server stop/start](https://learn.microsoft.com/azure/postgresql/configure-maintain/how-to-stop-server).
-
-## Next milestone
-
-Resolve the pilot identity provider and organization access policy, then add
-managed OIDC and the organization/event-scoped authorization foundation before
-building participant, admin, or judge workflows. Follow the P0 dependency order
-in [the delivery backlog](07-delivery-and-verification.md).
+[Blob versioning](https://learn.microsoft.com/azure/storage/blobs/versioning-overview),
+[Entra authorization code flow](https://learn.microsoft.com/entra/identity-platform/v2-oauth2-auth-code-flow).
