@@ -51,6 +51,72 @@ Event grants are explicit; registration and project membership cannot grant
 organizer/judge/publisher rights. Public projections exclude private drafts.
 Entra MFA and Conditional Access remain tenant responsibilities.
 
+Login transactions expire after ten minutes. If consent or account selection
+takes longer, the callback returns to the sign-in page with a fresh-start link;
+it never reuses an expired authorization code or relaxes state/nonce checks.
+Real Entra login, bootstrap administrator access and an unpublished synthetic
+event creation/reload/archive were verified on 2026-12-08.
+
+## PostgreSQL migration foundation (opt-in)
+
+The live deployment remains on Blob Storage. PostgreSQL support is a bridge,
+not the completed normalized enterprise schema: one row holds the unchanged
+aggregate, with `SELECT ... FOR UPDATE`, atomic commit/rollback, bounded pool
+size, five-second lock timeout and fifteen-second statement timeout. The
+16 MiB limit and serialized-writer constraint remain. State is stored as text
+to preserve evidence serialization rather than reordering JSON object keys.
+
+`STATE_STORE=postgres` explicitly selects PostgreSQL. `POSTGRES_URL` must be a
+PostgreSQL URL without query/fragment options, supplied through a secret.
+Production and non-loopback connections require certificate-verified TLS;
+`POSTGRES_CA_CERT` optionally supplies the trusted PEM CA. Loopback development
+alone permits plaintext. Never put connection credentials in committed files
+or CLI arguments. Blob Storage is still needed for production media.
+
+Application startup never creates tables, seeds accounts or overwrites data.
+Initialize using a separate migration identity; runtime needs only `SELECT`
+and `UPDATE` on `public.oi_state`, not schema creation or database ownership.
+Missing/uninitialized/unsupported state fails readiness and requests closed.
+Connection failures never fall back to another store.
+
+### Cutover procedure (approval required; not executed on production)
+
+1. Approve expected load, current Azure pricing/budget, managed PostgreSQL
+   region/network/TLS, backup/RPO policy, secrets and operator access. The
+   current Bicep recipe does not provision or select PostgreSQL.
+2. Freeze **all** application writers, including OIDC account creation and
+   media metadata writes, before exporting `platform/state.json`. Merely
+   closing event windows is insufficient. Retain the source blob's ETag,
+   version and independently recorded SHA-256; inventory referenced media.
+3. Store the exact UTF-8 snapshot in an access-controlled local file. Set
+   `POSTGRES_URL` securely for the migration role, then run:
+
+   ```powershell
+   npm run migrate:postgres -- C:\secure\snapshot.json <recorded-sha256>
+   ```
+
+4. The importer validates checksum/format/size, imports in one transaction
+   only into an uninitialized destination, and verifies a fresh read. It
+   preserves IDs, session versions, submissions, receipts, scores and audit.
+   Re-running never overwrites an existing destination, even if a previous
+   import succeeded but its acknowledgment was lost.
+5. Before reopening traffic, independently compare source ETag/checksum and
+   target revision/evidence, validate media references and restore rehearsal,
+   then configure `STATE_STORE=postgres` and the runtime connection secret on
+   every replica. Verify readiness, existing login, writes, reads and restart.
+   Never run mixed Blob/PostgreSQL writers or dual-write.
+6. Before new writes, rollback can restore the old configuration. After new
+   PostgreSQL writes, the old Blob is stale: freeze writes and reconcile or
+   migrate a verified current snapshot before any rollback. Retain both data
+   stores according to the approved policy; do not blindly restore older data.
+
+Tests use a separate loopback PostgreSQL 17 service in CI. Set
+`TEST_POSTGRES_URL` to a disposable local server with `CREATEDB` permission,
+then run `npm run test:postgres` and `npm run test:e2e:postgres`. Each runner
+creates a uniquely named database and deletes only that test database on exit.
+The browser suite uses synthetic accounts and private local media. The
+migration CLI itself is executed by the integration test.
+
 ## Azure deployment
 
 Keep the existing `infra\main.bicep` resource-group recipe, or use

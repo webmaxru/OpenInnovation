@@ -1,11 +1,58 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
+import { SignJWT } from "jose";
 import sharp from "sharp";
 import type { Command } from "../../src/lib/commands";
 import type { PlatformView } from "../../src/lib/domain";
 import { defaultRubric, type Event } from "../../src/lib/model";
 
 const origin = "http://localhost:3100";
+test("expired and invalid sign-in callbacks recover without exposing callback parameters", async ({
+  page,
+  context,
+}) => {
+  const expired = await new SignJWT({
+    verifier: "synthetic",
+    state: "synthetic",
+    nonce: "synthetic",
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuer("openinnovation")
+    .setAudience("login")
+    .setExpirationTime(1)
+    .sign(
+      new TextEncoder().encode(
+        "local-e2e-only-not-a-production-secret-64-characters-long-test-value",
+      ),
+    );
+  for (const token of ["", "invalid-cookie", expired]) {
+    await context.clearCookies();
+    if (token) {
+      await context.addCookies([
+        { name: "oi-login", value: token, url: origin, httpOnly: true },
+      ]);
+    }
+    const response = await page.request.get(
+      "/api/auth/callback?code=synthetic-secret&state=synthetic-state",
+      { maxRedirects: 0 },
+    );
+    expect(response.status()).toBe(303);
+    expect(response.headers().location).toBe(`${origin}/login?error=expired`);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    expect(response.headers()["referrer-policy"]).toBe("no-referrer");
+    await page.goto(response.headers().location);
+    await expect(page.getByRole("alert")).toContainText(
+      "start a fresh sign-in",
+    );
+    await expect(
+      page.getByRole("link", { name: "Continue with Microsoft" }),
+    ).toHaveAttribute("href", "/api/auth/login");
+    expect(await page.content()).not.toContain("synthetic-secret");
+    expect((await context.cookies()).some((c) => c.name === "oi-login")).toBe(
+      false,
+    );
+  }
+});
 async function signIn(page: Page, name: string) {
   await page.goto("/login");
   await page.getByRole("button", { name, exact: true }).click();

@@ -17,8 +17,8 @@ import { store } from "@/lib/store";
 export const runtime = "nodejs";
 type Context = { params: Promise<{ action: string }> };
 export async function GET(request: Request, context: Context) {
+  const { action } = await context.params;
   try {
-    const { action } = await context.params;
     if (action === "login") return NextResponse.redirect(await beginLogin());
     if (action === "callback") {
       await completeLogin(request);
@@ -33,6 +33,27 @@ export async function GET(request: Request, context: Context) {
       });
     return json({ error: "Not found." }, 404);
   } catch (error) {
+    if (action === "login" || action === "callback") {
+      const failed = failure(error);
+      let origin: string;
+      try {
+        origin = appOrigin();
+      } catch {
+        return failed;
+      }
+      const url = new URL("/login", origin);
+      url.searchParams.set(
+        "error",
+        failed.status === 401 ? "expired" : "failed",
+      );
+      return NextResponse.redirect(url, {
+        status: 303,
+        headers: {
+          "Cache-Control": "no-store, private",
+          "Referrer-Policy": "no-referrer",
+        },
+      });
+    }
     return failure(error);
   }
 }

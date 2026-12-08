@@ -9,31 +9,13 @@ import {
 import { BlobServiceClient, type BlockBlobClient } from "@azure/storage-blob";
 import { DomainError, ensure } from "./domain";
 import { emptyState, type State } from "./model";
+import { createPostgresPool, PostgresStore } from "./postgres-store";
 import { localSeed } from "./seed";
+import { decodeState as decode, encodeState as encode } from "./state-codec";
 
 export interface StateStore {
   read(): Promise<State>;
   transact<T>(operation: (state: State) => T): Promise<T>;
-}
-function decode(text: string): State {
-  const value: State = JSON.parse(text);
-  ensure(
-    value.schemaVersion === 1 &&
-      Array.isArray(value.events) &&
-      Array.isArray(value.operations),
-    "Unsupported data format. Restore or migrate the store before starting.",
-    503,
-  );
-  return value;
-}
-function encode(state: State): string {
-  const text = JSON.stringify(state);
-  ensure(
-    Buffer.byteLength(text) <= 16 * 1024 * 1024,
-    "The pilot data limit has been reached. Contact the operator to migrate storage; no changes were saved.",
-    503,
-  );
-  return text;
 }
 export class SqliteStore implements StateStore {
   private db: DatabaseSync;
@@ -181,9 +163,27 @@ export function blobService(): BlobServiceClient {
   return service;
 }
 let singleton: StateStore | undefined;
+export function storageBackend(env: Partial<NodeJS.ProcessEnv> = process.env) {
+  const backend =
+    env.STATE_STORE || (env.AZURE_STORAGE_BLOB_ENDPOINT ? "blob" : "sqlite");
+  ensure(
+    ["blob", "sqlite", "postgres"].includes(backend),
+    "STATE_STORE must be blob, sqlite or postgres.",
+    503,
+  );
+  ensure(
+    !env.POSTGRES_URL || !!env.STATE_STORE,
+    "Set STATE_STORE explicitly when configuring POSTGRES_URL.",
+    503,
+  );
+  return backend;
+}
 export function store(): StateStore {
   if (!singleton) {
-    if (process.env.AZURE_STORAGE_BLOB_ENDPOINT)
+    const backend = storageBackend();
+    if (backend === "postgres")
+      singleton = new PostgresStore(createPostgresPool());
+    else if (backend === "blob")
       singleton = new BlobStore(
         blobService()
           .getContainerClient("platform")

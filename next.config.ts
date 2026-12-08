@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     "@azure/identity",
     "@azure/storage-blob",
     "openid-client",
+    "pg",
     "sharp",
   ],
   async headers() {
@@ -25,6 +26,10 @@ const nextConfig: NextConfig = {
             value: `default-src 'self'; script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://login.microsoftonline.com; object-src 'none'`,
           },
         ],
+      },
+      {
+        source: "/api/auth/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
     ];
   },

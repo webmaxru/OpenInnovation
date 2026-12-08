@@ -10,7 +10,8 @@ have passed.
 | 2 - Competition operations | Explicit judge assignments; self-review prevention; conflicts; draft/final reviews; weighted scores and quorum; moderation; human award proposals; independent evidence-bound approval; embargo and explicit publication | Domain invariants and multi-account browser results journey |
 | 3 - Community | Attributed idea conversion; search; opt-in people/advisor directory; likes, private bookmarks and moderated comments; agenda; session capacity/RSVP waitlists; calendar download; identified surveys; in-app notifications, audit and CSV | Domain tests, exports and community browser journey |
 | 4 - Hosted pilot | Private versioned Azure persistence; managed identity; Entra OIDC; secure cookies; sanitized images and transcoded video; CI, GHCR and Container Apps IaC | Release commands and deployment evidence in `.azure/deployment-plan.md` |
-| 5 - Enterprise platform | **Not implemented**: PostgreSQL migration, durable job/outbox processing, external notification/calendar integrations, multiple judging rounds, post-publication result corrections, anonymous surveys, full privacy/erasure tooling, enterprise monitoring, AI features | Requires a separately sized and approved operational release |
+| 5A - PostgreSQL migration foundation | Opt-in PostgreSQL transaction adapter, checksum-verified one-time snapshot importer, bounded row-lock waits, verified TLS, explicit backend selection and fail-closed initialization. Preserves existing evidence serialization and receipts. | Dedicated PostgreSQL 17 CI job exercises migration CLI, contention, rollback, concurrent allocation/idempotency and the full browser suite. No live database provisioning or cutover. |
+| 5B onward - Enterprise platform | **Not implemented**: normalized relational persistence, durable job/outbox processing, external notification/calendar integrations, multiple judging rounds, post-publication result corrections, anonymous surveys, full privacy/erasure tooling, enterprise monitoring, AI features | Requires a separately sized and approved operational release |
 
 ## Executable verification
 
@@ -24,6 +25,9 @@ have passed.
   upload/submission, judge/chair/publisher, community, API denials, event setup,
   keyboard access and responsive layouts. Local identities are synthetic.
 - `npm run typecheck`, `npm run lint`, `npm run build`: release checks.
+- `npm run test:postgres` and `npm run test:e2e:postgres`: real PostgreSQL
+  transaction/migration and browser verification. Require `TEST_POSTGRES_URL`
+  pointing to a disposable loopback PostgreSQL instance; never production.
 - Image publishing smoke-tests the Linux production container before pushing.
   Live cloud checks are distinct from local tests; do not report unperformed
   interactive Entra sign-in as passed.
@@ -37,6 +41,12 @@ serializes writers. Every mutation copies the aggregate; there is a hard 16 MiB
 serialized limit, bounded retry budget and no silent truncation. Audit,
 notifications and idempotency receipts grow this aggregate.
 
+The PostgreSQL bridge deliberately retains the single aggregate and 16 MiB
+limit, replacing Blob CAS retries with a database row lock. It is an incremental
+migration foundation, **not** a normalized schema or a throughput/scalability fix.
+No production data has been moved. Existing Blob-backed deployments keep their
+current backend unless an operator explicitly selects another one.
+
 Use only for a small supervised event after a representative load rehearsal.
 There is **no certified participant-count or peak-throughput guarantee**.
 Monitor state size and write retries; migrate to transactional PostgreSQL before
@@ -48,10 +58,13 @@ LRS does not protect against a regional disaster.
 
 An accountable operator must approve the privacy notice, purpose, retention,
 support contact and consent wording; configure tenant access/MFA/guest policy;
-verify the bootstrap administrator and each privileged role; complete real
-Entra sign-in and role-revocation checks; rehearse backup restoration and
+verify each privileged role; complete role-revocation checks; rehearse backup restoration and
 deadline-day operations; enable appropriate retained monitoring and budgets.
 These governance decisions cannot be made by generated code.
+
+On 2026-12-08, real Entra sign-in and bootstrap administrator access were
+verified, followed by authenticated event-draft creation, durable reload and
+archival. The synthetic event was never published and collected no participants.
 
 Media is re-encoded/transcoded, never served as raw uploaded bytes. This is
 **not malware scanning**. Uploads are capped at 25 MiB, images at 24 million

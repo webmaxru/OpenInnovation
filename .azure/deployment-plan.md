@@ -1,6 +1,22 @@
 # Hackathon platform deployment
 
-Status: Deployed - interactive identity verification pending
+Status: Preparing - stage 5A image-only update; PostgreSQL cutover deferred
+
+## Stage 5A follow-up plan (2026-12-08)
+
+- MODIFY the existing Container App only by deploying a verified image.
+- Keep subscription, North Europe resource group, managed identity, all secrets,
+  Blob-backed state/media and resource sizes unchanged. No new Azure services.
+- Include expired-login recovery and the opt-in PostgreSQL migration bridge.
+  Leave PostgreSQL disabled: no database, connection secret or cutover.
+- Validate the source locally and against real PostgreSQL in Linux CI, then
+  smoke-test/publish an immutable image. Validate the existing target before
+  any image update; verify live health, auth recovery and existing sessions after.
+- Resource provisioning, database sizing/pricing and migration require a
+  separate operator decision. A request for those constraints received no answer;
+  no participant count, budget or permission to provision has been assumed.
+- Previous release evidence below remains historical, not validation of this
+  follow-up image. Follow-up approval/validation/deployment evidence is pending.
 
 ## Intent
 
@@ -80,8 +96,10 @@ Validation completed 2026-12-08, approximately 19:00 UTC.
 - Linux CI and image-publishing verification passed after pinning the runner to
   Ubuntu 24.04, which is supported by the pinned Playwright version.
 - Deployed successfully; live readiness/auth-policy/storage/restart checks pass.
-- Real account callback/session verification is blocked at Entra's native consent
-  screen. The operator must decide that consent; it has not been auto-accepted.
+- Operator completed native consent. A fresh sign-in completed the callback;
+  authenticated platform API and bootstrap administrator role were verified.
+- Created an unpublished synthetic event through the live admin UI, verified
+  durable reload and audit, then archived it. No participant intake occurred.
 
 ## Deployment evidence (2026-12-08)
 
@@ -102,8 +120,8 @@ Validation completed 2026-12-08, approximately 19:00 UTC.
 - Production synthetic-auth configuration and login rejection: PASS.
 - Anonymous projection and unauthorized/cross-origin mutations: PASS.
 - Entra discovery, PKCE challenge, canonical callback and protected flow cookie:
-  PASS. Browser reached the expected Entra consent screen; real account login
-  has NOT been completed.
+  PASS. After operator consent and a fresh flow, real account login completed;
+  dashboard, admin role and authenticated event-draft lifecycle: PASS.
 - Both app identity role assignments exist on the exact platform/media
   containers. Public blobs and shared keys disabled, TLS 1.2: PASS.
 - Versioning and 30-day blob/container soft-delete policies: PASS.
@@ -121,8 +139,9 @@ Validation completed 2026-12-08, approximately 19:00 UTC.
 This is a deployed small-event pilot, not an enterprise-complete or
 governance-approved public service. See `docs/10-implementation-stages.md` for
 unimplemented roadmap features and operational/privacy gates. The native Entra
-consent decision and first real administrator login remain a human prerequisite
-before an authenticated production walkthrough can be completed.
+consent and first administrator sign-in gate is now satisfied. Operator approval
+of privacy, retention, access policy, monitoring and representative load remains
+necessary before participant intake.
 
 ## Validation and deployment
 

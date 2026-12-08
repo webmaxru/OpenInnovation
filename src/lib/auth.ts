@@ -151,7 +151,10 @@ export async function completeLogin(request: Request) {
   const raw = jar.get(flowCookie)?.value;
   jar.delete(flowCookie);
   ensure(raw, "Sign-in expired. Start again from the sign-in page.", 401);
-  const flow = await verifyToken(raw, "login");
+  const flow = await verifyToken(raw, "login").catch((error: unknown) => {
+    if (!(error instanceof errors.JOSEError)) throw error;
+    ensure(false, "Sign-in expired. Start again from the sign-in page.", 401);
+  });
   ensure(
     typeof flow.verifier === "string" &&
       typeof flow.state === "string" &&

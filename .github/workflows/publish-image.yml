@@ -16,8 +16,21 @@ jobs:
   publish:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       IMAGE: ghcr.io/webmaxru/openinnovation:sha-${{ github.sha }}
+      TEST_POSTGRES_URL: postgresql://postgres:local-ci-only@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,6 +42,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Verify release source
         run: npm run verify
+      - name: Verify PostgreSQL migration and browser lifecycle
+        run: npm run test:postgres && npm run test:e2e:postgres
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:

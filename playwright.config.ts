@@ -22,6 +22,9 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120000,
     env: {
+      STATE_STORE: process.env.E2E_POSTGRES_URL ? "postgres" : "sqlite",
+      POSTGRES_URL: process.env.E2E_POSTGRES_URL ?? "",
+      AZURE_STORAGE_BLOB_ENDPOINT: "",
       DEV_AUTH: "1",
       APP_ORIGIN: "http://localhost:3100",
       SESSION_SECRET:

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Event } from "@/lib/model";
 import { Community } from "./community";
@@ -635,6 +635,7 @@ function Notifications() {
   );
 }
 function Login() {
+  const loginError = useSearchParams().get("error");
   const [accounts, setAccounts] = useState<{ id: string; name: string }[]>([]);
   const [error, setError] = useState("");
   const router = useRouter();
@@ -655,6 +656,13 @@ function Login() {
         Use your organization account to join events, build with a team, or run
         your innovation program.
       </p>
+      {loginError && (
+        <p role="alert">
+          {loginError === "expired"
+            ? "Your sign-in attempt expired or is no longer valid. Continue with Microsoft to start a fresh sign-in."
+            : "Microsoft sign-in could not be completed. Try again, or contact the platform operator if this continues."}
+        </p>
+      )}
       <a className="button" href="/api/auth/login">
         Continue with Microsoft
       </a>
