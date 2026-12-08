@@ -41,9 +41,12 @@ jobs:
           set -euo pipefail
           docker run --detach --name openinnovation-smoke \
             --publish 127.0.0.1:3000:3000 "$IMAGE"
-          curl --fail --silent --show-error --retry 30 --retry-connrefused \
-            --retry-delay 2 --retry-max-time 120 \
-            http://127.0.0.1:3000/api/health > health.json
+          if ! curl --fail --silent --show-error --retry 30 --retry-all-errors \
+            --connect-timeout 2 --max-time 5 --retry-delay 2 --retry-max-time 120 \
+            http://127.0.0.1:3000/api/health > health.json; then
+            docker logs openinnovation-smoke
+            exit 1
+          fi
           node -e 'const fs = require("node:fs"); if (fs.readFileSync("health.json", "utf8") !== "{\"status\":\"ok\"}") process.exit(1)'
           curl --fail --silent --show-error http://127.0.0.1:3000/ > homepage.html
           grep -q '<title>OpenInnovation</title>' homepage.html
