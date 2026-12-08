@@ -19,24 +19,48 @@ returns `{"status":"ok"}`. Use `npm run lint`, `npm run typecheck`, and
 
 ## Build and deploy to Azure
 
-Build the image and push it to a container registry Azure Container Apps can
-pull from. The image reference can then be passed to the Bicep deployment:
+Images are published to **GitHub Container Registry (GHCR)**, not Azure Container
+Registry. The `Publish container image` workflow builds the Linux/amd64 production
+image, runs a container smoke test, and publishes
+`ghcr.io/webmaxru/openinnovation:sha-<full-commit-sha>`. It runs on pushes to
+`main`, `container-*` tags, or manual dispatch once the workflow is on the default
+branch. Its `image-reference` artifact contains the immutable digest reference
+to deploy. Publishing uses the workflow's `GITHUB_TOKEN`; no registry password
+is committed or needed for the build.
+
+New GHCR packages are private by default, independently of repository visibility.
+The workflow does not change package visibility. For anonymous Azure pulls, the
+package owner must explicitly choose public visibility in GitHub Packages.
+Otherwise, use a dedicated classic token with only `read:packages` and access to
+the package. Do not persist a broad repository-write or package-write token in
+the running app just to make deployment easier.
+
+After downloading the image-reference artifact, deploy the digest with Azure CLI:
 
 ```sh
 az login
-az account set --subscription <subscription-id>
-az group create --name <resource-group> --location <azure-region>
+az group create --subscription <subscription-id> \
+  --name <resource-group> --location <azure-region>
 
 az deployment group create \
+  --subscription <subscription-id> \
   --resource-group <resource-group> \
   --template-file infra/main.bicep \
-  --parameters appName=<unique-lowercase-name> image=<registry>/<image>:<tag>
+  --parameters appName=<unique-lowercase-name> \
+    image=ghcr.io/webmaxru/openinnovation@sha256:<digest>
 ```
 
-The deployment returns the app URL. For a private registry, configure registry
-authentication before deploying; the template intentionally contains no
-registry credentials. Do not publish a private application's image publicly
-just to avoid configuring authentication.
+For a private package, additionally supply `registryUsername` and the secure
+`registryPassword` parameter through a protected deployment mechanism (for
+example, an ephemeral ARM parameters file populated from a secret environment
+variable). Never put the token in source control, command history, logs, or
+deployment outputs. The template stores it as a Container Apps secret and uses
+`passwordSecretRef` for GHCR authentication. Keep the token valid for future
+scale-from-zero and revision starts, not just initial deployment.
+
+Validate the template and review `az deployment group what-if` before creating
+resources. The deployment returns an HTTPS app URL; check both the homepage and
+`/api/health`, plus the revision's health, after deployment.
 
 The template creates only a Consumption-plan Container Apps environment and
 one externally reachable web app. It sets minimum replicas to zero, caps
@@ -49,16 +73,20 @@ pilot; both choices can add recurring cost.
 The app has no sign-in or participant-data endpoints yet. It is not ready for
 real users or sensitive information. Authentication, PostgreSQL, private
 object storage, durable jobs, secrets, audit, backup/recovery, and monitoring
-remain future work. No Azure resources are provisioned by this repository.
+remain future work. Publishing an image does not provision Azure resources;
+the Azure deployment is a separate, explicit operation.
 
 ## Idle-cost boundary
 
 Container Apps Consumption incurs no replica resource charges when the app
 scales to zero. This does **not** make a complete application free while idle:
-HTTP requests, registry storage, networking, data services, backups, logs, and
+HTTP requests, networking, data services, backups, logs, and
 other provisioned resources can still cost money. Azure's monthly Consumption
 free grants are subscription-scoped and can change; confirm current pricing
-for the chosen region and subscription.
+for the chosen region and subscription. This deployment does not create an
+Azure Container Registry or incur its recurring registry charge. GHCR remains
+subject to [GitHub Packages billing](https://docs.github.com/billing/managing-billing-for-github-packages/about-billing-for-github-packages);
+do not assume all GitHub storage or Actions usage is permanently free.
 
 PostgreSQL Flexible Server is not included in this stage. For disposable
 development environments, Azure supports manually stopping its compute; the

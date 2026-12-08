@@ -11,6 +11,13 @@ param appName string
 @description('Image reference in a registry accessible to Azure Container Apps.')
 param image string
 
+@description('Registry username for a private image. Leave empty for public images.')
+param registryUsername string = ''
+
+@secure()
+@description('Registry pull token for a private image. For GHCR, use a read:packages token.')
+param registryPassword string = ''
+
 @description('Upper bound for app replicas to limit unexpected scale-out.')
 @minValue(1)
 @maxValue(5)
@@ -43,6 +50,19 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
     managedEnvironmentId: environment.id
     configuration: {
       activeRevisionsMode: 'Single'
+      secrets: !empty(registryUsername) ? [
+        {
+          name: 'registry-password'
+          value: registryPassword
+        }
+      ] : []
+      registries: !empty(registryUsername) ? [
+        {
+          server: split(image, '/')[0]
+          username: registryUsername
+          passwordSecretRef: 'registry-password'
+        }
+      ] : []
       ingress: {
         external: true
         allowInsecure: false
