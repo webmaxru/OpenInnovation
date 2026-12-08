@@ -112,6 +112,27 @@ Do not introduce Azure Container Registry or store passwords in the application.
   only. It is not approval to create/replace Azure resources, change secrets or
   switch production storage.
 
+### Stage 5B error-correlation slice deployment (2026-12-08)
+
+- Commit: `2d566d60207488e104b6f41368512262b0dd09ab`.
+- Local `npm run verify`: 42 tests, five E2E journeys, typecheck, lint and
+  production build passed. Existing CSS specificity warnings remain.
+- GitHub CI: https://github.com/webmaxru/OpenInnovation/actions/runs/48169026799
+  passed on the exact commit, including PostgreSQL and browser checks.
+- Image publish/smoke test:
+  https://github.com/webmaxru/OpenInnovation/actions/runs/48169512229
+  passed and published
+  `ghcr.io/webmaxru/openinnovation@sha256:5384112fbb39670f23a3e62143f68ef91fa33df31a0d0751827d547b284cad67`.
+- Image-only update created healthy revision `openinnovation-dev--0000003`,
+  with one ready/running replica and 100% traffic. The endpoint remains
+  `https://openinnovation-dev.proudsky-1e27135f.northeurope.azurecontainerapps.io`.
+- Live `/api/health` and `/api/ready` returned HTTP 200 without failure IDs.
+  An unauthenticated same-origin `POST /api/platform` returned the expected
+  HTTP 401 and the server-generated `X-Request-ID` exactly matched the response
+  body's `requestId`. Unit tests also verify sanitized 500 logs.
+- This remains an image-only release. No Bicep provisioning, secrets, identity,
+  storage settings or production data were changed.
+
    Local: 35 tests and 4 Playwright journeys pass, typecheck/build pass, lint
    has no errors (CSS ordering warnings remain). The build has no dynamic-file
    tracing warnings after production paths were explicitly isolated.
