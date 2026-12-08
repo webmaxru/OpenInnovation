@@ -28,25 +28,26 @@ branch. Its `image-reference` artifact contains the immutable digest reference
 to deploy. Publishing uses the workflow's `GITHUB_TOKEN`; no registry password
 is committed or needed for the build.
 
-New GHCR packages are private by default, independently of repository visibility.
-The workflow does not change package visibility. For anonymous Azure pulls, the
-package owner must explicitly choose public visibility in GitHub Packages.
-Otherwise, use a dedicated classic token with only `read:packages` and access to
-the package. Do not persist a broad repository-write or package-write token in
-the running app just to make deployment easier.
+Check the GHCR package's actual visibility independently of repository visibility;
+do not assume it is public or private. The workflow does not change package
+visibility. Already-public packages support anonymous Azure pulls. Changing a
+private package to public requires an explicit decision by the package owner.
+For private packages, use a dedicated classic token with only `read:packages`
+and access to the package. Do not persist a broad repository-write or
+package-write token in the running app just to make deployment easier.
 
-After downloading the image-reference artifact, deploy the digest with Azure CLI:
+After downloading the image-reference artifact, deploy the digest with Azure CLI.
+The subscription-scoped entry point creates the resource group and invokes the
+app template; it does not require the resource group to exist:
 
 ```sh
 az login
-az group create --subscription <subscription-id> \
-  --name <resource-group> --location <azure-region>
-
-az deployment group create \
+az deployment sub create \
   --subscription <subscription-id> \
-  --resource-group <resource-group> \
-  --template-file infra/main.bicep \
-  --parameters appName=<unique-lowercase-name> \
+  --location <azure-region> \
+  --template-file infra/deploy.bicep \
+  --parameters resourceGroupName=<resource-group> location=<azure-region> \
+    appName=<unique-lowercase-name> \
     image=ghcr.io/webmaxru/openinnovation@sha256:<digest>
 ```
 
@@ -58,9 +59,12 @@ deployment outputs. The template stores it as a Container Apps secret and uses
 `passwordSecretRef` for GHCR authentication. Keep the token valid for future
 scale-from-zero and revision starts, not just initial deployment.
 
-Validate the template and review `az deployment group what-if` before creating
+Validate the template and review `az deployment sub what-if` before creating
 resources. The deployment returns an HTTPS app URL; check both the homepage and
 `/api/health`, plus the revision's health, after deployment.
+
+For an existing resource group managed separately, `infra/main.bicep` remains
+available for resource-group-scoped deployments.
 
 The template creates only a Consumption-plan Container Apps environment and
 one externally reachable web app. It sets minimum replicas to zero, caps

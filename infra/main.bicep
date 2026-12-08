@@ -34,7 +34,8 @@ resource environment 'Microsoft.App/managedEnvironments@2024-03-01' = {
   }
   properties: {
     appLogsConfiguration: {
-      destination: 'none'
+      // ARM uses an empty destination to disable persisted logs, not the CLI value "none".
+      destination: ''
     }
   }
 }
