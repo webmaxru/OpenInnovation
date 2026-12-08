@@ -106,4 +106,4 @@ Do not scrape or copy production event content to compensate for missing role ac
 
 This planning stage is complete when the original specification is persisted in the requested private repository, the documents link coherently, and evidence/inference limits are explicit.
 
-Implementation remains a separate stage: approve the launch-impact decisions, create prototypes/spikes, then build R1 in dependency order. This repository does not yet contain a working application, tested integrations, production infrastructure, or verified source-platform parity.
+The initial technical foundation is implemented, but the operational pilot remains a separate stage: approve the launch-impact decisions, create prototypes/spikes, then build R1 in dependency order. The repository does not yet contain event workflows, configured identity, tested integrations, provisioned production infrastructure, or verified source-platform parity.

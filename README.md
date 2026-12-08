@@ -1,6 +1,6 @@
 # OpenInnovation
 
-**Stage 1: detailed product and solution planning. No application has been implemented.**
+**Stage 1: product and solution planning. The initial technical foundation is now implemented.**
 
 OpenInnovation is a proposed independently branded platform for running hackathons and innovation programs: discover an event, register, form a team, develop an idea, submit a project, judge it fairly, and publish results.
 
@@ -46,3 +46,9 @@ This repository contains original requirements and abstracted interaction patter
 The walkthrough did not submit forms, change profile or registration values, send invitations or messages, react to content, upload media, or change submissions. Ordinary navigation may generate the reference platform's own viewing telemetry. The browser was returned to the event's starting information page.
 
 Repository visibility is private. The name OpenInnovation does not itself select an open-source license; licensing and eventual publication are separate decisions.
+
+## Technical foundation
+
+The repository now includes a small Next.js application, a health endpoint, a production Docker image, CI checks, and an Azure Container Apps Bicep template. The Azure template scales the web app to zero while idle and deliberately does not provision a database or other billable data services.
+
+This is not yet a usable event platform and must not be used with real participant data. Local setup, Azure deployment, remaining security and data-service work, and idle-cost tradeoffs are documented in [the technical foundation](docs/09-technical-foundation.md).
