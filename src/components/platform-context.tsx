@@ -45,6 +45,13 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("focus", refresh);
   }, [reload]);
   const run = async (command: Command) => {
+    setNotice("");
+    if (data?.demo?.persona) {
+      const message =
+        "The demo tour is read-only. Exit the tour and sign in with your own account to take part.";
+      setError(message);
+      throw new Error(message);
+    }
     setBusy(true);
     setError("");
     setNotice("");

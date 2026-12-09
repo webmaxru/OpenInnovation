@@ -23,6 +23,10 @@ Data survives restarts in `.data\platform.sqlite`; media is in `.data\media`.
 Do not use real participant data in rehearsals. Production unconditionally
 rejects local sign-in and SQLite fallback, even when `DEV_AUTH=1`.
 
+For five additional public events with realistic timelines, teams and submissions,
+plus a read-only guided tour, see the
+[optional demo dataset and add/remove commands](../test-data/README.md).
+
 ```powershell
 npm run lint
 npm run typecheck
@@ -50,6 +54,13 @@ Secure in production. Every request rechecks account status/session version.
 Event grants are explicit; registration and project membership cannot grant
 organizer/judge/publisher rights. Public projections exclude private drafts.
 Entra MFA and Conditional Access remain tenant responsibilities.
+
+The only sign-in without Entra is the optional [guided tour](../test-data/README.md#guided-tour).
+`POST /api/auth/demo` (same-origin) issues a two-hour session for a persona
+listed in the installed demo manifest, never for a real or admin account. The
+server refuses every write from such a session, and a manifest digest seals the
+demo records against everyone else. Removing the demo deletes the persona
+accounts, so their sessions fail the per-request account check immediately.
 
 Login transactions expire after ten minutes. If consent or account selection
 takes longer, the callback returns to the sign-in page with a fresh-start link;
@@ -144,8 +155,9 @@ broad write token. No Azure Container Registry is provisioned.
 
 The template provisions:
 
-- Existing scale-to-zero Container Apps environment/app, 0-2 replicas,
-  0.5 vCPU / 1 GiB per replica, HTTPS only.
+- Existing Container Apps environment/app, 1-2 replicas, 0.5 vCPU / 1 GiB per
+  replica, HTTPS only. One replica always runs, so there are no cold starts;
+  set `minReplicas` to 0 to scale to zero instead.
 - A user-assigned managed identity with Blob Data Contributor scoped to the
   application's `platform` and `media` containers.
 - Private Standard LRS Blob Storage, shared keys disabled, versioning and
@@ -153,10 +165,11 @@ The template provisions:
 - `/api/health` for liveness and `/api/ready` for durable-storage readiness.
 
 The app uses ETag-conditional transactions on `platform/state.json`, not
-ephemeral container storage. Storage/network/version history and active compute
-incur charges even when replicas scale to zero. The current environment has no
+ephemeral container storage. Storage/network/version history and compute incur
+charges; the always-on replica is billed at the idle rate (about $12/month in
+North Europe) when it serves no requests. The current environment has no
 persisted log collection; configure retained monitoring/budgets before live
-participant intake. Cold starts are expected. No recurring ACR charge is added.
+participant intake. No recurring ACR charge is added.
 
 ### Custom hostname (optional)
 

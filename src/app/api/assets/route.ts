@@ -1,4 +1,5 @@
 import { checkOrigin, sessionUser } from "@/lib/auth";
+import { assertDemoIntact, isDemoAccount, tourMessage } from "@/lib/demo";
 import { ensure, eventById, ownProject, requireWindow } from "@/lib/domain";
 import { failure, json } from "@/lib/http";
 import { persistMedia, processMedia, readUpload } from "@/lib/media";
@@ -12,6 +13,7 @@ export async function POST(request: Request) {
     const state = await store().read();
     const user = await sessionUser(state);
     ensure(user, "Sign in to upload media.", 401);
+    ensure(!isDemoAccount(state, user.id), tourMessage, 403);
     const form = await readUpload(request);
     const projectId = String(form.get("projectId") ?? "");
     const project = ownProject(state, user, projectId);
@@ -49,6 +51,7 @@ export async function POST(request: Request) {
         409,
       );
       latest.assets.push(asset);
+      assertDemoIntact(latest);
     });
     return json(
       {

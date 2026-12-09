@@ -6,6 +6,8 @@ OpenInnovation supports event administration, registration and waitlists, consen
 
 Open the [hosted pilot](https://openinnovation.salnikov.no) or start with [local setup and operations](docs/09-technical-foundation.md) and the [implemented stages and release limits](docs/10-implementation-stages.md). The documents below describe the broader product vision; they are not claims that every proposed enterprise feature is implemented.
 
+To explore a populated catalog, [install the five-event demo dataset](test-data/README.md). It includes a read-only guided tour that lets visitors view events as a participant, judge, organizer or publisher without an account, and it re-dates itself daily.
+
 The plan is informed by a signed-in participant walkthrough of [Innovation Studio](https://innovation-studio.microsoft.com/) on **8 December 2026** using desktop Computer Use. Participant screens and accessible help were examined. Organizer, administrator, and judge interfaces were not accessible; their designs are explicit proposals, not claims about the reference implementation.
 
 ## Read the plan

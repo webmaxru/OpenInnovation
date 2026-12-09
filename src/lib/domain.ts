@@ -2046,6 +2046,25 @@ export function viewFor(state: State, userId: string | null) {
       )
       .slice(-200)
       .reverse(),
+    demo: demoView(state, user?.id),
+  };
+}
+// The installed demo package describes itself, so the app needs no build-time
+// knowledge of its events or personas and shows nothing once it is removed.
+function demoView(state: State, userId?: string) {
+  const install = state.demoFixtureInstall;
+  if (!install?.tour) return null;
+  const ids = new Set(install.ids);
+  const persona = install.tour.personas.find((p) => p.userId === userId);
+  return {
+    eventIds: state.events.filter((e) => ids.has(e.id)).map((e) => e.id),
+    personas: install.tour.personas.map(({ userId, name, role, blurb }) => ({
+      userId,
+      name,
+      role,
+      blurb,
+    })),
+    persona: persona && ids.has(persona.userId) ? persona : null,
   };
 }
 export type PlatformView = ReturnType<typeof viewFor>;

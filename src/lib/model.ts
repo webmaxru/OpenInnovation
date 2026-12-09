@@ -205,10 +205,27 @@ export type Survey = {
   closesAt: string;
   published: boolean;
 };
+export type TourStep = { title: string; body: string; href: string };
+export type TourPersona = {
+  userId: string;
+  name: string;
+  role: string;
+  blurb: string;
+  steps: TourStep[];
+};
+// The demo package: fictional records plus the tour that explains them.
+// `digest` seals the records; the manifest itself is not part of the digest.
+export type DemoInstall = {
+  ids: string[];
+  digest: string;
+  installedOn?: string;
+  tour?: { personas: TourPersona[] };
+};
 export type State = {
   schemaVersion: 1;
   revision: number;
   organizationId: string;
+  demoFixtureInstall?: DemoInstall;
   users: User[];
   roles: { eventId: string; userId: string; role: Role }[];
   events: Event[];

@@ -10,6 +10,7 @@ import { Competition } from "./competition";
 import { EventAdmin, EventEditor, OrganizationAdmin } from "./event-admin";
 import { Participant, ProjectPage } from "./participant";
 import { PlatformProvider, usePlatform } from "./platform-context";
+import { exitTour, TourBar, TourPage, TourPersonas } from "./tour";
 import {
   Action,
   Badge,
@@ -66,6 +67,7 @@ function Shell() {
         r.userId === data.user?.id &&
         ["judge", "chair", "publisher"].includes(r.role),
     );
+  const demoEvent = !!event && !!data?.demo?.eventIds.includes(event.id);
   return (
     <>
       <a className="skip-link" href="#main">
@@ -131,10 +133,22 @@ function Shell() {
               Organization
             </Link>
           )}
+          {data?.demo && !data.demo.persona && (
+            <Link
+              href="/tour"
+              aria-current={parts[0] === "tour" ? "page" : undefined}
+            >
+              Take the tour
+            </Link>
+          )}
           {!data?.user ? (
             <Link href="/login" className="button compact">
               Sign in
             </Link>
+          ) : data.demo?.persona ? (
+            <button className="text-button" type="button" onClick={exitTour}>
+              Exit tour
+            </button>
           ) : (
             <button
               className="text-button"
@@ -152,6 +166,7 @@ function Shell() {
           )}
         </nav>
       </header>
+      <TourBar />
       <div
         className={
           event
@@ -168,6 +183,7 @@ function Shell() {
             </Link>
             <h2>{event.title}</h2>
             <Badge>{event.status}</Badge>
+            {demoEvent && <Badge tone="demo">Demo</Badge>}
             <nav aria-label="Event">
               {eventTabs.map(([path, label]) => (
                 <Link
@@ -195,10 +211,20 @@ function Shell() {
                 </Link>
               )}
             </nav>
-            <p className="sidebar-note">
-              Live work and official submissions are separate. Judges review
-              only your submitted version.
-            </p>
+            {demoEvent ? (
+              <p className="sidebar-note">
+                A demonstration event: the people and records are fictional and
+                read-only for everyone.{" "}
+                {!data?.demo?.persona && (
+                  <Link href="/tour">See it from the inside.</Link>
+                )}
+              </p>
+            ) : (
+              <p className="sidebar-note">
+                Live work and official submissions are separate. Judges review
+                only your submitted version.
+              </p>
+            )}
           </aside>
         )}
         <main id="main" className="main-content">
@@ -274,6 +300,7 @@ function Routes({ parts, event }: { parts: string[]; event?: Event }) {
       </section>
     );
   if (!data) return null;
+  if (parts[0] === "tour") return <TourPage />;
   if (parts[0] === "events" && !parts[1]) return <EventList />;
   if (parts[0] === "events" && parts[1] === "new")
     return data.user?.admin ? <EventEditor /> : <Denied />;
@@ -338,6 +365,11 @@ function Landing() {
               Open my workspace
             </Link>
           </div>
+          {data?.demo && !data.demo.persona && (
+            <p className="hero-tour">
+              <Link href="/tour">Take the guided tour</Link>, no account needed.
+            </p>
+          )}
         </div>
         <FjordChart />
       </section>
@@ -357,6 +389,23 @@ function Landing() {
           <p>Assigned judges, clear criteria and human-approved results.</p>
         </div>
       </section>
+      {data?.demo && (
+        <section
+          className="section tour-section"
+          aria-labelledby="tour-heading"
+        >
+          <div className="section-heading">
+            <h2 id="tour-heading">See an event from every side</h2>
+            <Link href="/tour">How the tour works</Link>
+          </div>
+          <p className="section-lead">
+            Step into a fictional participant, judge, organizer or results
+            publisher and walk through demonstration events that are upcoming,
+            open and completed. Nothing you do there changes a record.
+          </p>
+          <TourPersonas />
+        </section>
+      )}
       <section className="section">
         <div className="section-heading">
           <h2>Find your next challenge</h2>
@@ -364,7 +413,7 @@ function Landing() {
         </div>
         {data &&
           (data.events.length ? (
-            <EventRows events={data.events.slice(0, 3)} />
+            <EventRows events={realFirst(data.events, data.demo).slice(0, 3)} />
           ) : (
             <Empty title="The next event starts here">
               Organizers can sign in to create and publish the first event.
@@ -375,13 +424,25 @@ function Landing() {
     </>
   );
 }
+// Demonstration events stay visible but never crowd out real ones.
+function realFirst(events: Event[], demo?: { eventIds: string[] } | null) {
+  const ids = new Set(demo?.eventIds ?? []);
+  return [
+    ...events.filter((e) => !ids.has(e.id)),
+    ...events.filter((e) => ids.has(e.id)),
+  ];
+}
 function EventRows({ events }: { events: Event[] }) {
+  const { data } = usePlatform();
   return (
     <div className="event-list">
       {events.map((event) => (
         <Link className="event-row" href={`/events/${event.id}`} key={event.id}>
           <div>
             <Badge>{event.status}</Badge>
+            {data?.demo?.eventIds.includes(event.id) && (
+              <Badge tone="demo">Demo</Badge>
+            )}
             <h3>{event.title}</h3>
             <p>{event.summary}</p>
           </div>
@@ -400,10 +461,12 @@ function EventRows({ events }: { events: Event[] }) {
 function EventList() {
   const { data } = usePlatform();
   const [query, setQuery] = useState("");
-  const events =
+  const events = realFirst(
     data?.events.filter((e) =>
       `${e.title} ${e.summary}`.toLowerCase().includes(query.toLowerCase()),
-    ) ?? [];
+    ) ?? [],
+    data?.demo,
+  );
   return (
     <>
       <div className="page-heading">
@@ -663,7 +726,7 @@ function Login() {
   const [accounts, setAccounts] = useState<{ id: string; name: string }[]>([]);
   const [error, setError] = useState("");
   const router = useRouter();
-  const { reload } = usePlatform();
+  const { data, reload } = usePlatform();
   useEffect(() => {
     fetch("/api/auth/config")
       .then(async (r) => {
@@ -692,6 +755,12 @@ function Login() {
           Continue with Microsoft
         </a>
         {error && <p role="alert">{error}</p>}
+        {data?.demo && !data.demo.persona && (
+          <p className="sign-in-tour">
+            Just looking? <Link href="/tour">Take the guided tour</Link>, no
+            account needed.
+          </p>
+        )}
         {accounts.length > 0 && (
           <div className="local-accounts">
             <h2>Local rehearsal accounts</h2>
