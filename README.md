@@ -49,7 +49,17 @@ This repository contains original requirements and abstracted interaction patter
 
 The walkthrough did not submit forms, change profile or registration values, send invitations or messages, react to content, upload media, or change submissions. Ordinary navigation may generate the reference platform's own viewing telemetry. The browser was returned to the event's starting information page.
 
-Repository visibility is public. The name OpenInnovation does not itself select an open-source license; licensing is a separate decision. GHCR package visibility is configured independently and is not changed by the image-publishing workflow.
+Repository visibility is public and the code is released under the [MIT License](LICENSE). GHCR package visibility is configured independently and is not changed by the image-publishing workflow.
+
+## Run your own platform
+
+Any person or organization can fork the repository and deploy their own platform:
+
+1. **Rehearse locally.** With Node.js 24, copy `.env.example` to `.env.local` and set `SESSION_SECRET`, then run `npm ci` and `npm run dev`. Local mode uses SQLite and five synthetic sign-in identities, so no cloud account is needed. See [local setup](docs/09-technical-foundation.md#local-rehearsal).
+2. **Deploy to Azure.** The Bicep templates in `infra/` provision an Azure Container App, private versioned Blob Storage and a user-assigned managed identity. Sign-in uses your own Microsoft Entra ID app registration. See [Azure deployment](docs/09-technical-foundation.md#azure-deployment).
+3. **Publish an image.** The `Publish container image` workflow builds and smoke-tests a digest-pinned image in your fork's GHCR.
+
+Complete the operational and privacy gates in the delivery guide before collecting real participant data.
 
 ## Implementation
 
@@ -62,3 +72,5 @@ The production image includes FFmpeg and image sanitization. CI checks types, bu
 The interface follows a "fjords" theme: a nautical-chart world built around a U-valley cross-section with one red sounding dot. See `PRODUCT.md` for the product record and `DESIGN.md` for tokens and rules. Fonts (Schibsted Grotesk, Spectral Italic) are self-hosted in `src/app/fonts/` under the SIL Open Font License; the licence texts sit beside them.
 
 Logo, favicons, app icons and the Open Graph, Twitter and GitHub social-preview images are generated from one script: run `npm run brand` to rebuild them (outputs land in `public/brand/`, `public/icons/` and `src/app/`). GitHub does not read the social preview from the repository, so upload `public/brand/github-social-preview.png` under the repository's Settings > Social preview.
+
+The landing page's feature screens are real captures of the demonstration events. Run `npm run screenshots` to regenerate them in `src/assets/screens/`; it starts a private local server on port 3300 with a temporary database, installs the demo data, signs in as each tour persona and writes 1600px WebP images. Run it after visible changes to those pages, and stop any other `next dev` first.

@@ -581,8 +581,36 @@ test("guided tour is read-only, sealed against real accounts and disappears with
   try {
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: "See an event from every side" }),
+      page.getByRole("heading", {
+        name: "From the first registration to the final award",
+      }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: "Publish the event before anyone registers",
+      }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Independent judging" }).click();
+    await expect(
+      page.getByRole("tab", { name: "Independent judging" }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(
+      page.getByRole("heading", {
+        name: "Every idea gets a fair, private review",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: "Publish the event before anyone registers",
+      }),
+    ).toBeHidden();
+    await expect(
+      page.getByRole("heading", { name: "Open source, and yours to run" }),
+    ).toBeVisible();
+    await page
+      .getByRole("link", { name: "Walk through these screens yourself" })
+      .click();
+    await expect(page).toHaveURL(/\/tour$/);
     await page
       .getByRole("button", { name: "View as Mira Vale, participant" })
       .click();

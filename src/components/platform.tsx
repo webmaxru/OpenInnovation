@@ -8,9 +8,10 @@ import { BrandMark, FjordChart } from "./brand";
 import { Community } from "./community";
 import { Competition } from "./competition";
 import { EventAdmin, EventEditor, OrganizationAdmin } from "./event-admin";
+import { LandingFeatures, OpenSource, sourceUrl } from "./landing";
 import { Participant, ProjectPage } from "./participant";
 import { PlatformProvider, usePlatform } from "./platform-context";
-import { exitTour, TourBar, TourPage, TourPersonas } from "./tour";
+import { exitTour, TourBar, TourPage } from "./tour";
 import {
   Action,
   Badge,
@@ -256,6 +257,7 @@ function Shell() {
       <footer className="app-footer">
         <span>OpenInnovation</span>
         <Link href="/privacy">Privacy & participation</Link>
+        <a href={sourceUrl}>Source code (MIT)</a>
         <span>Build together. Submit with confidence.</span>
       </footer>
     </>
@@ -389,23 +391,7 @@ function Landing() {
           <p>Assigned judges, clear criteria and human-approved results.</p>
         </div>
       </section>
-      {data?.demo && (
-        <section
-          className="section tour-section"
-          aria-labelledby="tour-heading"
-        >
-          <div className="section-heading">
-            <h2 id="tour-heading">See an event from every side</h2>
-            <Link href="/tour">How the tour works</Link>
-          </div>
-          <p className="section-lead">
-            Step into a fictional participant, judge, organizer or results
-            publisher and walk through demonstration events that are upcoming,
-            open and completed. Nothing you do there changes a record.
-          </p>
-          <TourPersonas />
-        </section>
-      )}
+      <LandingFeatures />
       <section className="section">
         <div className="section-heading">
           <h2>Find your next challenge</h2>
@@ -421,6 +407,7 @@ function Landing() {
             </Empty>
           ))}
       </section>
+      <OpenSource />
     </>
   );
 }
