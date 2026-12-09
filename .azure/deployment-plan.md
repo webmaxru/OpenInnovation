@@ -2,6 +2,33 @@
 
 Status: Validated
 
+## Unslop redesign release (2026-12-09)
+
+- Requested scope: redesign public and signed-in interfaces, install Unslop,
+  audit with Impeccable, regenerate social assets and redeploy.
+- Retain the existing `openinnovation-dev` app in `rg-openinnovation-dev`,
+  North Europe, subscription `d0b7d6ee-17bf-4c4f-b79d-4f6c2cb583fd`.
+  Deploy only a verified GHCR image; no infrastructure, identity, secret,
+  storage, scale or production-data changes.
+- Local `npm run verify` passed: lint, typecheck, 43 unit/integration tests,
+  six Playwright journeys and production build. The final responsive audit
+  passed 51 route/viewport combinations. Existing CSS specificity warnings remain.
+- 2026-12-09 21:49 UTC: the Azure validation helper passed CLI/authentication,
+  Bicep compilation, ARM validation and what-if using current non-secret settings
+  and explicit non-deployable dummy secrets. The temporary parameter file was removed.
+  The full template preview contains unrelated property changes and is **not**
+  authorized for deployment; resource-level output contains no creates or deletes.
+- Azure Policy returned no applicable assignments at the target scope.
+  Static review confirms the unchanged identity has Blob Data Contributor
+  scoped to only the platform and media containers. All Docker stages use
+  `node:24-alpine`; the lockfile exists, and Linux image verification remains
+  a release gate before any live image update.
+- Baseline revision `openinnovation-dev--0000009` uses
+  `ghcr.io/webmaxru/openinnovation@sha256:1bba2de8f68693d5168c1b918458baf78ab8d370293070f2c4fd1101ef843114`.
+  Its headline is "Hackathons with receipts.", so the pre-release smoke script's
+  expected redesigned headline does not match that old release. The script must
+  pass in full after this rollout, without weakening its assertion.
+
 ## Custom domain follow-up
 
 Add the requested hostname to the existing `openinnovation-dev` Container App in
@@ -64,6 +91,13 @@ Do not introduce Azure Container Registry or store passwords in the application.
    deployment, restart/persistence and live smoke verification.
 
 ## All validation checks pass
+
+   - [x] Redesign: core validation (CLI, auth, Bicep build, ARM validation,
+     what-if); preview only, never apply the full infrastructure template.
+   - [ ] Redesign: Docker build and production image smoke test in Linux CI.
+   - [x] Redesign: Azure Policy validation on the existing resource scope.
+   - [x] Redesign: Node 24 runtime and static least-privilege role review.
+   - [ ] Redesign: local release checks, responsive browser audit, PostgreSQL CI.
 
    - [x] Domain cutover: compile both Bicep entry points, ARM validate/what-if,
      review existing role scopes, runtime, applicable policies and live baseline.

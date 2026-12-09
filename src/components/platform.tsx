@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Event } from "@/lib/model";
-import { BrandMark, FjordChart } from "./brand";
+import { BrandMark, FjordScene } from "./brand";
 import { Community } from "./community";
 import { Competition } from "./competition";
 import { EventAdmin, EventEditor, OrganizationAdmin } from "./event-admin";
@@ -44,6 +44,18 @@ function Shell() {
   const pathname = usePathname();
   const parts = pathname.split("/").filter(Boolean);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
   const event =
     parts[0] === "events"
       ? data?.events.find((e) => e.id === parts[1])
@@ -77,19 +89,23 @@ function Shell() {
           OpenInnovation
         </Link>
         <button
+          ref={menuButton}
           className="menu-toggle button secondary"
           type="button"
+          aria-controls="main-navigation"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(!menuOpen)}
         >
           Menu
         </button>
         <nav
+          id="main-navigation"
           className={`global-nav ${menuOpen ? "expanded" : ""}`}
           aria-label="Main"
         >
           <Link
             href="/events"
+            onClick={() => setMenuOpen(false)}
             aria-current={parts[0] === "events" ? "page" : undefined}
           >
             Explore events
@@ -98,12 +114,14 @@ function Shell() {
             <>
               <Link
                 href="/dashboard"
+                onClick={() => setMenuOpen(false)}
                 aria-current={parts[0] === "dashboard" ? "page" : undefined}
               >
                 My workspace
               </Link>
               <Link
                 href="/notifications"
+                onClick={() => setMenuOpen(false)}
                 aria-current={parts[0] === "notifications" ? "page" : undefined}
               >
                 Inbox
@@ -117,6 +135,7 @@ function Shell() {
               </Link>
               <Link
                 href="/profile"
+                onClick={() => setMenuOpen(false)}
                 aria-current={parts[0] === "profile" ? "page" : undefined}
               >
                 {data.user.name}
@@ -126,13 +145,18 @@ function Shell() {
           {data?.user?.admin && (
             <Link
               href="/admin"
+              onClick={() => setMenuOpen(false)}
               aria-current={parts[0] === "admin" ? "page" : undefined}
             >
               Organization
             </Link>
           )}
           {!data?.user ? (
-            <Link href="/login" className="button compact">
+            <Link
+              href="/login"
+              className="button compact"
+              onClick={() => setMenuOpen(false)}
+            >
               Sign in
             </Link>
           ) : (
@@ -195,9 +219,13 @@ function Shell() {
                 </Link>
               )}
             </nav>
+            <p className="sidebar-deadline">
+              <span>Submission deadline</span>
+              <DateLabel value={event.windows.submission.closesAt} />
+            </p>
             <p className="sidebar-note">
-              Live work and official submissions are separate. Judges review
-              only your submitted version.
+              Keep building in your workspace. Judges review only the version
+              you officially submit.
             </p>
           </aside>
         )}
@@ -219,7 +247,7 @@ function Shell() {
               )}
             </div>
           )}
-          {!data && !error && (
+          {!data && !error && parts.length > 0 && (
             <p role="status" className="loading">
               Loading your innovation workspace...
             </p>
@@ -324,8 +352,9 @@ function Landing() {
         <div className="hero-copy">
           <h1>Ideas deserve a fair path to impact.</h1>
           <p>
-            Find your challenge. Build with your team. Turn a promising idea
-            into a submission you can stand behind.
+            Run an innovation event from the first team to the final review. A
+            shared place to find a challenge, build together and submit work you
+            can stand behind.
           </p>
           <div className="actions">
             <Link className="button" href="/events">
@@ -339,7 +368,7 @@ function Landing() {
             </Link>
           </div>
         </div>
-        <FjordChart />
+        <FjordScene />
       </section>
       <section className="lifecycle" aria-label="Event lifecycle">
         <div>
@@ -362,6 +391,11 @@ function Landing() {
           <h2>Find your next challenge</h2>
           <Link href="/events">All events</Link>
         </div>
+        {!data && (
+          <p className="loading" role="status">
+            Loading events...
+          </p>
+        )}
         {data &&
           (data.events.length ? (
             <EventRows events={data.events.slice(0, 3)} />
@@ -446,128 +480,134 @@ function Dashboard() {
         <div>
           <h1>Your next move</h1>
           <p>
-            Welcome back, {data.user.name}. Keep your live work and official
-            submissions in view.
+            Keep your projects, team requests and official submissions in view.
           </p>
         </div>
         <Link href="/events" className="button secondary">
           Find an event
         </Link>
       </div>
-      <section className="section">
-        <h2>Your projects</h2>
-        {projects.length ? (
-          <div className="project-list">
-            {projects.map((p) => {
-              const snapshot = data.snapshots.find(
-                (s) => s.id === p.officialSnapshotId,
-              );
-              return (
-                <Link
-                  key={p.id}
-                  className="project-row"
-                  href={`/events/${p.eventId}/projects/${p.id}`}
-                >
-                  <div>
-                    <h3>{p.content.title}</h3>
-                    <p>
-                      {p.content.summary ||
-                        "Add a summary to bring your project to life."}
-                    </p>
-                  </div>
-                  <div>
-                    <Badge>
-                      {snapshot
-                        ? `Official v${snapshot.number}`
-                        : "Not submitted"}
-                    </Badge>
-                    {snapshot && snapshot.projectVersion !== p.version && (
-                      <p className="warning-text">
-                        Live work differs from the official version.
+      <div className="workspace-grid">
+        <section className="section">
+          <h2>Your projects</h2>
+          {projects.length ? (
+            <div className="project-list">
+              {projects.map((p) => {
+                const snapshot = data.snapshots.find(
+                  (s) => s.id === p.officialSnapshotId,
+                );
+                return (
+                  <Link
+                    key={p.id}
+                    className="project-row"
+                    href={`/events/${p.eventId}/projects/${p.id}`}
+                  >
+                    <div>
+                      <h3>{p.content.title}</h3>
+                      <p>
+                        {p.content.summary ||
+                          "Add a summary to bring your project to life."}
                       </p>
-                    )}
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        ) : (
-          <Empty
-            title="Your workspace is ready"
-            href="/events"
-            action="Explore events"
-          >
-            Register for an event, then create a project or join a team.
-          </Empty>
-        )}
-      </section>
-      <section className="section">
-        <h2>Registrations</h2>
-        {data.registrations.length ? (
-          data.registrations.map((r) => (
-            <div className="list-row" key={r.id}>
-              <Link href={`/events/${r.eventId}`}>
-                {data.events.find((e) => e.id === r.eventId)?.title}
-              </Link>
-              <Badge>{r.status}</Badge>
+                    </div>
+                    <div>
+                      <Badge tone={snapshot ? "official" : ""}>
+                        {snapshot
+                          ? `Official v${snapshot.number}`
+                          : "Not submitted"}
+                      </Badge>
+                      {snapshot && snapshot.projectVersion !== p.version && (
+                        <p className="warning-text">
+                          Live work differs from the official version.
+                        </p>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
-          ))
-        ) : (
-          <p>No registrations yet.</p>
-        )}
-      </section>
-      <section className="section">
-        <h2>Pending team actions</h2>
-        {data.relationships
-          .filter((r) => r.state === "pending")
-          .map((r) => (
-            <div key={r.id} className="list-row">
-              <div>
-                <strong>Team {r.kind}</strong>
-                <p>
-                  Expires <DateLabel value={r.expiresAt} />
-                </p>
+          ) : (
+            <Empty
+              title="Your workspace is ready"
+              href="/events"
+              action="Explore events"
+            >
+              Register for an event, then create a project or join a team.
+            </Empty>
+          )}
+        </section>
+        <section className="section">
+          <h2>Registrations</h2>
+          {data.registrations.length ? (
+            data.registrations.map((r) => (
+              <div className="list-row" key={r.id}>
+                <Link href={`/events/${r.eventId}`}>
+                  {data.events.find((e) => e.id === r.eventId)?.title}
+                </Link>
+                <Badge>{r.status}</Badge>
               </div>
-              <div className="actions">
-                {(r.kind === "invitation" && r.userId === data.user?.id) ||
-                r.kind === "request" ? (
-                  <>
-                    <Action
-                      command={{
-                        type: "team.respond",
-                        relationshipId: r.id,
-                        decision: "accept",
-                      }}
-                    >
-                      Accept
-                    </Action>
+            ))
+          ) : (
+            <p>No registrations yet.</p>
+          )}
+        </section>
+        <section className="section">
+          <h2>Pending team actions</h2>
+          {!data.relationships.some((r) => r.state === "pending") && (
+            <p className="muted">
+              No pending invitations or requests. Team updates will appear here.
+            </p>
+          )}
+          {data.relationships
+            .filter((r) => r.state === "pending")
+            .map((r) => (
+              <div key={r.id} className="list-row">
+                <div>
+                  <strong>Team {r.kind}</strong>
+                  <p>
+                    Expires <DateLabel value={r.expiresAt} />
+                  </p>
+                </div>
+                <div className="actions">
+                  {(r.kind === "invitation" && r.userId === data.user?.id) ||
+                  r.kind === "request" ? (
+                    <>
+                      <Action
+                        command={{
+                          type: "team.respond",
+                          relationshipId: r.id,
+                          decision: "accept",
+                        }}
+                      >
+                        Accept
+                      </Action>
+                      <Action
+                        secondary
+                        command={{
+                          type: "team.respond",
+                          relationshipId: r.id,
+                          decision: "decline",
+                        }}
+                      >
+                        Decline
+                      </Action>
+                    </>
+                  ) : (
                     <Action
                       secondary
                       command={{
                         type: "team.respond",
                         relationshipId: r.id,
-                        decision: "decline",
+                        decision: "withdraw",
                       }}
                     >
-                      Decline
+                      Withdraw
                     </Action>
-                  </>
-                ) : (
-                  <Action
-                    secondary
-                    command={{
-                      type: "team.respond",
-                      relationshipId: r.id,
-                      decision: "withdraw",
-                    }}
-                  >
-                    Withdraw
-                  </Action>
-                )}
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
-      </section>
+            ))}
+        </section>
+      </div>
     </>
   );
 }
@@ -676,7 +716,7 @@ function Login() {
   return (
     <div className="sign-in-layout">
       <section className="sign-in">
-        <h1>A place for your next idea.</h1>
+        <h1>A place for your next idea</h1>
         <p>
           Use your organization account to join events, build with a team, or
           run your innovation program.
@@ -729,7 +769,7 @@ function Login() {
         )}
       </section>
       <div className="sign-in-panel">
-        <FjordChart />
+        <FjordScene />
       </div>
     </div>
   );

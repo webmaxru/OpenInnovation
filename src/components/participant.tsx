@@ -19,6 +19,7 @@ import {
   lines,
   Questions,
   readAnswers,
+  SectionLinks,
   Textarea,
 } from "./ui";
 
@@ -481,7 +482,7 @@ export function ProjectPage({
                 : "Private workspace"}
             </Badge>
             {snapshot && (
-              <Badge tone="green">Official v{snapshot.number}</Badge>
+              <Badge tone="official">Official v{snapshot.number}</Badge>
             )}
           </div>
           <h1>{isNew ? "Start your project" : content.title}</h1>
@@ -492,6 +493,21 @@ export function ProjectPage({
           </p>
         </div>
       </div>
+      {project && (
+        <SectionLinks
+          items={[
+            ["project-workspace", "Workspace"],
+            ["project-media", "Media"],
+            ["project-team", "Team"],
+            ...(project.canEdit
+              ? [["project-submit", "Publish & submit"] as const]
+              : []),
+            ...(snapshot
+              ? [["project-receipt", "Official receipt"] as const]
+              : []),
+          ]}
+        />
+      )}
       {snapshot && project && snapshot.projectVersion !== project.version && (
         <p className="alert warning">
           Your workspace has changed since official version {snapshot.number}.
@@ -499,120 +515,123 @@ export function ProjectPage({
           submission window is open to replace it.
         </p>
       )}
-      {editable ? (
-        <Form
-          key={`${project?.id ?? "new"}-${project?.version ?? 0}`}
-          submit={isNew ? "Create private project" : "Save workspace"}
-          disabled={uploading}
-          onSubmit={async (f) => {
-            const next: ProjectContent = {
-              title: field(f, "title"),
-              summary: field(f, "summary"),
-              description: field(f, "description"),
-              challengeId: field(f, "challengeId"),
-              tags: lines(field(f, "tags")),
-              repositoryUrl: field(f, "repositoryUrl"),
-              demoUrl: field(f, "demoUrl"),
-              transcript: field(f, "transcript"),
-              assetIds: [...new Set([...content.assetIds, ...newAssets])],
-              answers: readAnswers(f, event.projectQuestions),
-            };
-            const result = await run(
-              isNew
-                ? { type: "project.create", eventId: event.id, data: next }
-                : {
-                    type: "project.save",
-                    projectId,
-                    version: project?.version ?? 0,
-                    data: next,
-                    recruiting: checked(f, "recruiting"),
-                  },
-            );
-            setNewAssets([]);
-            if (isNew) router.push(`/events/${event.id}/projects/${result.id}`);
-          }}
-        >
-          <div className="form-grid">
-            <Input
-              name="title"
-              label="Project title"
-              value={content.title}
-              required
-              maxLength={120}
+      <div id="project-workspace">
+        {editable ? (
+          <Form
+            key={`${project?.id ?? "new"}-${project?.version ?? 0}`}
+            submit={isNew ? "Create private project" : "Save workspace"}
+            disabled={uploading}
+            onSubmit={async (f) => {
+              const next: ProjectContent = {
+                title: field(f, "title"),
+                summary: field(f, "summary"),
+                description: field(f, "description"),
+                challengeId: field(f, "challengeId"),
+                tags: lines(field(f, "tags")),
+                repositoryUrl: field(f, "repositoryUrl"),
+                demoUrl: field(f, "demoUrl"),
+                transcript: field(f, "transcript"),
+                assetIds: [...new Set([...content.assetIds, ...newAssets])],
+                answers: readAnswers(f, event.projectQuestions),
+              };
+              const result = await run(
+                isNew
+                  ? { type: "project.create", eventId: event.id, data: next }
+                  : {
+                      type: "project.save",
+                      projectId,
+                      version: project?.version ?? 0,
+                      data: next,
+                      recruiting: checked(f, "recruiting"),
+                    },
+              );
+              setNewAssets([]);
+              if (isNew)
+                router.push(`/events/${event.id}/projects/${result.id}`);
+            }}
+          >
+            <div className="form-grid">
+              <Input
+                name="title"
+                label="Project title"
+                value={content.title}
+                required
+                maxLength={120}
+              />
+              <label className="field">
+                Primary challenge
+                <select name="challengeId" defaultValue={content.challengeId}>
+                  <option value="">Choose a challenge</option>
+                  {event.challenges.map((c) => (
+                    <option value={c.id} key={c.id}>
+                      {c.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <Textarea
+              name="summary"
+              label="Short summary"
+              value={content.summary}
+              maxLength={280}
+              rows={2}
             />
-            <label className="field">
-              Primary challenge
-              <select name="challengeId" defaultValue={content.challengeId}>
-                <option value="">Choose a challenge</option>
-                {event.challenges.map((c) => (
-                  <option value={c.id} key={c.id}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <Textarea
-            name="summary"
-            label="Short summary"
-            value={content.summary}
-            maxLength={280}
-            rows={2}
-          />
-          <Textarea
-            name="description"
-            label="Problem, solution & evidence"
-            value={content.description}
-            rows={10}
-          />
-          <Input
-            name="tags"
-            label="Skills & topics, comma separated"
-            value={content.tags.join(", ")}
-          />
-          <div className="form-grid">
-            <Input
-              name="repositoryUrl"
-              label="Repository URL (HTTPS)"
-              type="url"
-              value={content.repositoryUrl}
-              maxLength={2000}
+            <Textarea
+              name="description"
+              label="Problem, solution & evidence"
+              value={content.description}
+              rows={10}
             />
             <Input
-              name="demoUrl"
-              label="Demo URL (HTTPS)"
-              type="url"
-              value={content.demoUrl}
-              maxLength={2000}
+              name="tags"
+              label="Skills & topics, comma separated"
+              value={content.tags.join(", ")}
             />
-          </div>
-          <p className="muted">
-            External links can change. They are not preserved evidence.
-          </p>
-          <Textarea
-            name="transcript"
-            label="Accessible demo transcript"
-            value={content.transcript}
-          />
-          <Questions
-            questions={event.projectQuestions}
-            answers={content.answers}
-          />
-          {!isNew && (
-            <Check name="recruiting" value={project?.recruiting}>
-              Accept requests to join this project once its page is published
-            </Check>
-          )}
-        </Form>
-      ) : (
-        <section className="reading">
-          <p className="prose">{content.description}</p>
-          <Evidence content={content} />
-          <QuestionsRead answers={content.answers} event={event} />
-        </section>
-      )}
+            <div className="form-grid">
+              <Input
+                name="repositoryUrl"
+                label="Repository URL (HTTPS)"
+                type="url"
+                value={content.repositoryUrl}
+                maxLength={2000}
+              />
+              <Input
+                name="demoUrl"
+                label="Demo URL (HTTPS)"
+                type="url"
+                value={content.demoUrl}
+                maxLength={2000}
+              />
+            </div>
+            <p className="muted">
+              External links can change. They are not preserved evidence.
+            </p>
+            <Textarea
+              name="transcript"
+              label="Accessible demo transcript"
+              value={content.transcript}
+            />
+            <Questions
+              questions={event.projectQuestions}
+              answers={content.answers}
+            />
+            {!isNew && (
+              <Check name="recruiting" value={project?.recruiting}>
+                Accept requests to join this project once its page is published
+              </Check>
+            )}
+          </Form>
+        ) : (
+          <section className="reading">
+            <p className="prose">{content.description}</p>
+            <Evidence content={content} />
+            <QuestionsRead answers={content.answers} event={event} />
+          </section>
+        )}
+      </div>
       {project && (
-        <section className="section">
+        <section className="section" id="project-media">
           <h2>Media & deliverables</h2>
           <Media
             assetIds={[...new Set([...content.assetIds, ...newAssets])]}
@@ -674,7 +693,7 @@ export function ProjectPage({
       )}
       {project && <Team event={event} project={project} />}
       {project?.canEdit && (
-        <section className="section submission-panel">
+        <section className="section submission-panel" id="project-submit">
           <h2>Publish & submit</h2>
           <p>
             A published project page is visible to the event community. An
@@ -734,7 +753,7 @@ export function ProjectPage({
         </section>
       )}
       {snapshot && (
-        <section className="section receipt">
+        <section className="section receipt" id="project-receipt">
           <h2>Official submission receipt</h2>
           <dl>
             <dt>Version</dt>
@@ -922,7 +941,7 @@ function Team({ event, project }: { event: Event; project: VisibleProject }) {
       !project.members.some((m) => m.userId === r.userId),
   );
   return (
-    <section className="section">
+    <section className="section" id="project-team">
       <h2>
         The team{" "}
         <span className="muted">

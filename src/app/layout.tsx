@@ -16,14 +16,6 @@ const grotesk = localFont({
   display: "swap",
 });
 
-const spectral = localFont({
-  src: "./fonts/Spectral-Italic.woff2",
-  weight: "400",
-  style: "italic",
-  variable: "--font-spectral",
-  display: "swap",
-});
-
 // The homepage <title> is asserted by the publish smoke test; keep it exact.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -45,7 +37,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a2230",
+  themeColor: "#275e50",
 };
 
 export default function RootLayout({
@@ -54,24 +46,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      className={`${grotesk.variable} ${spectral.variable}`}
-    >
-      <body>
-        {/*
-          Design contract. THESIS: a fjord chart, where the live workspace is
-          the moving surface and the official submission is the fixed sounding
-          judges rely on. OWN-WORLD: nautical-chart and coastal-route grammar:
-          isobath contours, harbour markers, ferry-timetable rows, plate frames.
-          STORY: a team drifts on live water, then drops one plumb line to
-          depth. FIRST VIEWPORT: deep-fjord hero with the U-valley chart and
-          one red sounding. FORM: static SSR markup plus CSS; survives the
-          production build with no client-only art.
-        */}
-        {children}
-      </body>
+    <html lang="en" data-scroll-behavior="smooth" className={grotesk.variable}>
+      <body>{children}</body>
     </html>
   );
 }

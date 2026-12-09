@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import type { Command } from "@/lib/commands";
 import type { Answers, Question } from "@/lib/model";
 import { usePlatform } from "./platform-context";
@@ -23,6 +23,21 @@ export const localDateInput = (value: string) => {
 };
 export const instant = (data: FormData, key: string) =>
   new Date(field(data, key)).toISOString();
+export function SectionLinks({
+  items,
+}: {
+  items: readonly (readonly [string, string])[];
+}) {
+  return (
+    <nav className="section-links" aria-label="On this page">
+      {items.map(([id, label]) => (
+        <a href={`#${id}`} key={id}>
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
+}
 export function DateLabel({
   value,
   timezone,
@@ -174,23 +189,26 @@ export function Input({
   maxLength?: number;
   help?: string;
 }) {
+  const helpId = useId();
   return (
     <label className="field">
-      {label}
-      {required && (
-        <span className="required" aria-hidden="true">
-          Required
-        </span>
-      )}
+      <span className="field-label">
+        {label}
+        {required && (
+          <span className="required" aria-hidden="true">
+            Required
+          </span>
+        )}
+      </span>
       <input
         name={name}
         type={type}
         defaultValue={value}
         required={required}
         maxLength={maxLength}
-        aria-describedby={help ? `${name}-help` : undefined}
+        aria-describedby={help ? helpId : undefined}
       />
-      {help && <small id={`${name}-help`}>{help}</small>}
+      {help && <small id={helpId}>{help}</small>}
     </label>
   );
 }
@@ -211,12 +229,14 @@ export function Textarea({
 }) {
   return (
     <label className="field">
-      {label}
-      {required && (
-        <span className="required" aria-hidden="true">
-          Required
-        </span>
-      )}
+      <span className="field-label">
+        {label}
+        {required && (
+          <span className="required" aria-hidden="true">
+            Required
+          </span>
+        )}
+      </span>
       <textarea
         name={name}
         defaultValue={value}

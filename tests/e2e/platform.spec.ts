@@ -525,9 +525,27 @@ test("responsive public interface, keyboard navigation and event setup UI", asyn
   await expect(
     page.getByRole("link", { name: "Sign in", exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Menu", exact: true }),
+  ).toHaveAttribute("aria-controls", "main-navigation");
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "Menu", exact: true }),
+  ).toBeFocused();
+  await expect(
+    page.getByRole("navigation", { name: "Main", exact: true }),
+  ).not.toBeVisible();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(
+    page.getByRole("button", { name: "Menu", exact: true }),
+  ).toHaveAttribute("aria-expanded", "false");
   await page.setViewportSize({ width: 1280, height: 900 });
   await signIn(page, "Alex Organizer");
   await page.goto("/events/new");
+  await page.getByRole("link", { name: "Judging rubric", exact: true }).click();
+  await expect(page.locator("#event-rubric")).toBeInViewport();
   await page
     .getByLabel("Event title", { exact: false })
     .fill("UI-created practice event");
@@ -545,4 +563,62 @@ test("responsive public interface, keyboard navigation and event setup UI", asyn
     path: testInfo.outputPath("organizer-workspace.png"),
     fullPage: true,
   });
+});
+
+test("redesigned role surfaces keep content and navigation usable at narrow widths", async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  await signIn(page, "Alex Organizer");
+  const routes = [
+    "/dashboard",
+    "/profile",
+    "/notifications",
+    "/admin",
+    "/events/new",
+    "/events/demo-event",
+    "/events/demo-event/projects",
+    "/events/demo-event/ideas",
+    "/events/demo-event/people",
+    "/events/demo-event/schedule",
+    "/events/demo-event/surveys",
+    "/events/demo-event/results",
+    "/events/demo-event/manage",
+    "/events/demo-event/judging",
+    "/events/demo-event/register",
+    "/events/demo-event/projects/new",
+  ];
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of routes) {
+      await page.goto(route);
+      await expect(
+        page.getByRole("main").getByRole("heading", { level: 1 }),
+      ).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        `${route} overflows at ${width}px`,
+      ).toBeTruthy();
+      const anchors = await page
+        .locator(".section-links a")
+        .evaluateAll((links) =>
+          links.map((link) => ({
+            href: link.getAttribute("href"),
+            exists: !!document.querySelector(link.getAttribute("href") ?? ""),
+          })),
+        );
+      expect(
+        anchors.every((anchor) => anchor.exists),
+        `Broken page anchor on ${route}`,
+      ).toBeTruthy();
+    }
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.documentElement).scrollBehavior,
+    ),
+  ).toBe("auto");
 });

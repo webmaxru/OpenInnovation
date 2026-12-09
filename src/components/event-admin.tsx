@@ -20,6 +20,7 @@ import {
   localDateInput,
   number,
   QuestionBuilder,
+  SectionLinks,
   Textarea,
 } from "./ui";
 
@@ -54,6 +55,16 @@ export function EventEditor({ event }: { event?: Event }) {
         </div>
         {event && <Badge>Policy v{event.version}</Badge>}
       </div>
+      <SectionLinks
+        items={[
+          ["event-information", "Information"],
+          ["event-windows", "Dates"],
+          ["event-participation", "Participation"],
+          ["event-challenges", "Challenges"],
+          ["event-questions", "Questions"],
+          ["event-rubric", "Judging rubric"],
+        ]}
+      />
       <Form
         submit={event ? "Save new policy version" : "Create event draft"}
         onSubmit={async (f) => {
@@ -110,7 +121,7 @@ export function EventEditor({ event }: { event?: Event }) {
           if (!event) router.push(`/events/${result.id}/manage`);
         }}
       >
-        <h2>Event information</h2>
+        <h2 id="event-information">Event information</h2>
         <Input
           name="title"
           label="Event title"
@@ -169,7 +180,7 @@ export function EventEditor({ event }: { event?: Event }) {
           Account IDs are shown in the organization directory after the person
           signs in. Invitations do not grant privileged roles.
         </p>
-        <h2>Independent capability windows</h2>
+        <h2 id="event-windows">Independent capability windows</h2>
         <p>
           Enter dates in your browser's local time. All deadlines are stored as
           UTC instants and closing times are exclusive. Judging must start after
@@ -193,7 +204,7 @@ export function EventEditor({ event }: { event?: Event }) {
             />
           </div>
         ))}
-        <h2>Participation rules</h2>
+        <h2 id="event-participation">Participation rules</h2>
         <div className="form-grid">
           <Input
             name="capacity"
@@ -236,7 +247,7 @@ export function EventEditor({ event }: { event?: Event }) {
           required
           maxLength={5000}
         />
-        <h2>Challenges</h2>
+        <h2 id="event-challenges">Challenges</h2>
         {challenges.map((c, i) => (
           <div key={c.id} className="question-row">
             <label className="field">
@@ -290,14 +301,14 @@ export function EventEditor({ event }: { event?: Event }) {
         >
           Add challenge
         </button>
-        <h2>Registration questions</h2>
+        <h2 id="event-questions">Registration questions</h2>
         <QuestionBuilder name="questions" initial={event?.questions ?? []} />
         <h2>Project submission questions</h2>
         <QuestionBuilder
           name="projectQuestions"
           initial={event?.projectQuestions ?? []}
         />
-        <h2>Judging rubric</h2>
+        <h2 id="event-rubric">Judging rubric</h2>
         <p>
           Weights must add to 100%. Criteria use integer scores from 1 to 5.
           Rubric and quorum lock once assignments begin.
@@ -452,7 +463,15 @@ export function EventAdmin({ event }: { event: Event }) {
           Export registrations (CSV)
         </a>
       </div>
-      <section className="section">
+      <SectionLinks
+        items={[
+          ["operations-registrations", "Registrations"],
+          ["operations-roles", "Roles"],
+          ["operations-surveys", "Survey reporting"],
+          ["operations-history", "Audit history"],
+        ]}
+      />
+      <section className="section" id="operations-registrations">
         <h2>Registration operations</h2>
         <p>
           Review each request and record a reason. Private answers are visible
@@ -525,7 +544,7 @@ export function EventAdmin({ event }: { event: Event }) {
           </Empty>
         )}
       </section>
-      <section className="section">
+      <section className="section" id="operations-roles">
         <h2>Delegated roles</h2>
         <p>
           Chair, judge, organizer and publisher are separate roles. A
@@ -556,7 +575,7 @@ export function EventAdmin({ event }: { event: Event }) {
             </div>
           ))}
       </section>
-      <section className="section">
+      <section className="section" id="operations-surveys">
         <h2>Identified survey reporting</h2>
         {data.surveys
           .filter((s) => s.eventId === event.id)
@@ -595,7 +614,7 @@ export function EventAdmin({ event }: { event: Event }) {
             </details>
           ))}
       </section>
-      <section className="section">
+      <section className="section" id="operations-history">
         <h2>Audit history</h2>
         <div className="audit-list">
           {data.audit

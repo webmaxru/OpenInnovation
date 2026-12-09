@@ -57,6 +57,8 @@ The production image includes FFmpeg and image sanitization. CI checks types, bu
 
 ## Design and brand
 
-The interface follows a "fjords" theme: a nautical-chart world built around a U-valley cross-section with one red sounding dot. See `PRODUCT.md` for the product record and `DESIGN.md` for tokens and rules. Fonts (Schibsted Grotesk, Spectral Italic) are self-hosted in `src/app/fonts/` under the SIL Open Font License; the licence texts sit beside them.
+The interface follows a daylight fjord field-station theme: an original landscape, quiet neutral work surfaces, and a fixed marker for official submissions. The U-valley logo is retained. See `PRODUCT.md` for product constraints and `DESIGN.md` for tokens and interaction rules. Schibsted Grotesk is self-hosted in `src/app/fonts/` under the SIL Open Font License.
 
-Logo, favicons, app icons and the Open Graph, Twitter and GitHub social-preview images are generated from one script: run `npm run brand` to rebuild them (outputs land in `public/brand/`, `public/icons/` and `src/app/`). GitHub does not read the social preview from the repository, so upload `public/brand/github-social-preview.png` under the repository's Settings > Social preview.
+Logo, favicons, app icons, Open Graph, Twitter, GitHub social-preview, square and story images are generated from one script: run `npm run brand` to rebuild them (outputs land in `public/brand/`, `public/icons/` and `src/app/`). The optimized generated landscape is the retained input; rebuilding requires no image service. GitHub does not read the social preview from the repository, so upload `public/brand/github-social-preview.png` under the repository's Settings > Social preview.
+
+The project-local [Unslop skill](.github/skills/unslop/SKILL.md), by Damir Sokolovsky (@heydamir), is installed from `heydamir/unslop` commit `8091f22aaf303843caf45528541f746b4767e3de` under CC BY 4.0, with its license and attribution preserved. Restart the coding-agent session to refresh skill discovery if needed. The redesign applies Unslop's ordered passes, followed by an Impeccable technical audit.
