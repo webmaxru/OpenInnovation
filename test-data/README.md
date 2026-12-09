@@ -23,12 +23,12 @@ Tasks are event **challenges**; teams are **project memberships**. Seven fiction
 
 The package also carries the tour script, so the app shows **Take the tour** (header, landing page, sign-in page and `/tour`) only while the demo is installed. Anyone can choose a persona without an account:
 
-| Persona    | Role                        | Tour stops                                                                 |
-| ---------- | --------------------------- | -------------------------------------------------------------------------- |
-| Mira Vale  | Participant                 | Workspace, live team project, judged submission, upcoming event            |
-| Ari Wren   | Judge                       | Completed review, judging before assignments, published team pages         |
-| Perry Moss | Organizer and judging chair | Event management, judging coverage, released results, next-event setup     |
-| Jules Reed | Results publisher           | Independent approval, released results                                     |
+| Persona    | Role                        | Tour stops                                                             |
+| ---------- | --------------------------- | ---------------------------------------------------------------------- |
+| Mira Vale  | Participant                 | Workspace, live team project, judged submission, upcoming event        |
+| Ari Wren   | Judge                       | Completed review, judging before assignments, published team pages     |
+| Perry Moss | Organizer and judging chair | Event management, judging coverage, released results, next-event setup |
+| Jules Reed | Results publisher           | Independent approval, released results                                 |
 
 Choosing a persona replaces any current session with a two-hour, read-only session as that fictional account. A tour bar shows the stops, notes and **Exit tour**. Persona accounts have no roles outside the demo, so they see real events exactly as an anonymous visitor does.
 
