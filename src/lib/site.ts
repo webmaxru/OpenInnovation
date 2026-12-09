@@ -6,8 +6,7 @@ export const SITE_URL =
 
 export const SITE_NAME = "OpenInnovation";
 export const SITE_DESCRIPTION =
-  "A platform for running complete innovation events.";
-export const SHARE_TITLE =
-  "OpenInnovation: ideas deserve a fair path to impact";
+  "Open-source software for internal hackathons, from registration to published results.";
+export const SHARE_TITLE = "OpenInnovation: hackathons with receipts";
 export const SHARE_DESCRIPTION =
-  "Run complete innovation events. Live work stays editable; the official submission stays fixed for judges.";
+  "Open-source software for internal hackathons. Teams edit freely; submitting freezes a numbered version, and judges score only that version.";

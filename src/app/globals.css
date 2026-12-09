@@ -947,7 +947,7 @@ td small {
   font-size: 17px;
   color: var(--muted);
 }
-.feature-panel .feature-seen {
+.feature-panel .feature-view {
   margin: 0;
   font-family: var(--font-chart);
   font-style: italic;

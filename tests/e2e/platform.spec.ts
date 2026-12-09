@@ -497,7 +497,7 @@ test("responsive public interface, keyboard navigation and event setup UI", asyn
 }, testInfo) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Ideas deserve a fair path to impact." }),
+    page.getByRole("heading", { name: "Hackathons with receipts." }),
   ).toBeVisible();
   await expect(
     page.getByText("Loading your innovation workspace..."),
@@ -513,7 +513,7 @@ test("responsive public interface, keyboard navigation and event setup UI", asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await page.keyboard.press("Escape");
   await page
-    .getByRole("heading", { name: "Ideas deserve a fair path to impact." })
+    .getByRole("heading", { name: "Hackathons with receipts." })
     .click();
   await page.screenshot({
     path: testInfo.outputPath("mobile-home.png"),
@@ -582,33 +582,33 @@ test("guided tour is read-only, sealed against real accounts and disappears with
     await page.goto("/");
     await expect(
       page.getByRole("heading", {
-        name: "From the first registration to the final award",
+        name: "One event, every role",
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        name: "Publish the event before anyone registers",
+        name: "One public page per event",
       }),
     ).toBeVisible();
-    await page.getByRole("tab", { name: "Independent judging" }).click();
+    await page.getByRole("tab", { name: "Judging", exact: true }).click();
     await expect(
-      page.getByRole("tab", { name: "Independent judging" }),
+      page.getByRole("tab", { name: "Judging", exact: true }),
     ).toHaveAttribute("aria-selected", "true");
     await expect(
       page.getByRole("heading", {
-        name: "Every idea gets a fair, private review",
+        name: "Judges score the frozen version, independently",
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        name: "Publish the event before anyone registers",
+        name: "One public page per event",
       }),
     ).toBeHidden();
     await expect(
-      page.getByRole("heading", { name: "Open source, and yours to run" }),
+      page.getByRole("heading", { name: "Read the code. Run your own." }),
     ).toBeVisible();
     await page
-      .getByRole("link", { name: "Walk through these screens yourself" })
+      .getByRole("link", { name: "Try each role in the read-only demo" })
       .click();
     await expect(page).toHaveURL(/\/tour$/);
     await page

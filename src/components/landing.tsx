@@ -20,75 +20,76 @@ type Feature = {
   label: string;
   title: string;
   body: string;
-  seen: string;
+  view: string;
   image: StaticImageData;
   alt: string;
   record?: boolean;
 };
 
-// Screens come from `npm run screenshots`; keep the copy true to what they show.
+// Screens come from `npm run screenshots`. Every claim below is enforced in
+// src/lib/domain.ts; keep it that way.
 const features: Feature[] = [
   {
     id: "event",
-    label: "Public event page",
-    title: "Publish the event before anyone registers",
-    body: "One public page carries the brief, the challenges, team size, venue and every deadline. Each date switches to the visitor's own time zone in one click.",
-    seen: "Seen signed out, on Demo: Night Stop Design Sprint.",
+    label: "Event page",
+    title: "One public page per event",
+    body: "The brief, challenges, team size, venue and every deadline. Dates switch between event time and the visitor's own time zone, so nobody misses a cutoff by an hour.",
+    view: "Public. No sign-in needed.",
     image: eventShot,
     alt: "Public page of the Night Stop Design Sprint, with the event brief and a panel listing registration and submission deadlines, team size and venue.",
   },
   {
     id: "operations",
-    label: "Event operations",
-    title: "Run the whole event from one place",
-    body: "Registrations, the waitlist, delegated roles, surveys and the audit history sit on one page. Every decision on a request records a reason, and the roster exports as CSV.",
-    seen: "Seen as Perry Moss, organizer and judging chair, on Demo: Quiet Route Lab.",
+    label: "Operations",
+    title: "Every decision has a reason on file",
+    body: "Registrations, the waitlist, roles and surveys on one page. Approving or declining a request records why, the waitlist promotes itself when a place opens, and the roster exports as CSV.",
+    view: "Organizer view.",
     image: operationsShot,
     alt: "Run your event page with counts of confirmed, pending and waitlisted registrations, buttons for judging coverage and CSV export, and the registration list.",
   },
   {
     id: "workspace",
-    label: "Participant workspace",
-    title: "Live work and official submissions, kept apart",
-    body: "Each participant sees their projects and registrations, and which project is still live work and which already has an official version.",
-    seen: "Seen as Mira Vale, participant.",
+    label: "Workspace",
+    title: "Live or submitted, at a glance",
+    body: "Each participant sees their projects and registrations, and which projects are still live work and which already have an official version.",
+    view: "Participant view.",
     image: workspaceShot,
     alt: "Participant workspace listing two projects, one marked not submitted and one marked official version 1, followed by the participant's registrations.",
   },
   {
     id: "team",
     label: "Team project",
-    title: "Build in the open with your team",
-    body: "The team edits the live project, tracks readiness and manages its members. Nothing here reaches judges until the team submits an official snapshot.",
-    seen: "Seen as Mira Vale, on Demo: Repair Bench Weekend.",
+    title: "Edit freely. None of this is judged.",
+    body: "The team edits the live project, sees what still blocks submission and manages its members. People join only by accepting an invitation or having their request approved.",
+    view: "Team view.",
     image: teamShot,
     alt: "Editable project page for Bench Ticket with fields for title, primary challenge, summary, and problem, solution and evidence.",
   },
   {
     id: "submission",
-    label: "Official submission",
-    title: "Submit a version you can stand behind",
-    body: "When the checklist passes, the team submits an immutable snapshot. Its receipt records the version, the workspace revision it froze, a receipt ID and a SHA-256 fingerprint.",
-    seen: "Seen as Mira Vale, on Demo: Market Crate Relay.",
+    label: "Submission",
+    title: "Submitting freezes a version",
+    body: "Once the checklist passes, submitting copies the project, its media and its team into a numbered snapshot. The receipt shows the version, the revision it froze, a receipt ID and a SHA-256 hash. Later edits don't touch it; resubmitting before judging starts creates the next version.",
+    view: "Team view, after submitting.",
     image: submissionShot,
     alt: "Publish and submit panel with a passing submission checklist, above the official submission receipt showing version, acceptance time, receipt ID and SHA-256 hash.",
     record: true,
   },
   {
     id: "judging",
-    label: "Independent judging",
-    title: "Every idea gets a fair, private review",
-    body: "Assigned judges score only the frozen official evidence against weighted criteria, with an evidence-based rationale. Each review stays private and independent.",
-    seen: "Seen as Ari Wren, judge, on Demo: Market Crate Relay.",
+    label: "Judging",
+    title: "Judges score the frozen version, independently",
+    body: "An assigned judge sees the official snapshot, scores weighted criteria and must write a rationale to finalize. Declaring a conflict removes the judge's access and their score. People judge; no model scores or ranks anything.",
+    view: "Judge view.",
     image: judgingShot,
     alt: "Judging workspace showing the official evidence for Crate Chorus with its SHA-256 hash beside the judge's independent review form with weighted criteria.",
   },
   {
     id: "results",
-    label: "Approved results",
-    title: "Awards released only after human approval",
-    body: "The chair proposes the awards and an independent publisher approves and releases them. Each award cites its official receipt; private scores and comments stay private.",
-    seen: "Seen signed out, on Demo: Market Crate Relay.",
+    label: "Results",
+    title: "Results need a second signature",
+    body: "The chair proposes awards; a different person approves that exact version before it goes public. If any entry or review changes in between, publishing is refused until there is a fresh proposal. Each award cites its receipt, and scores stay private.",
+    view: "Public, once published.",
     image: resultsShot,
     alt: "Event results page with a published version, the Best field trial award for Crate Chorus with its official receipt, and a note that private scores are not released.",
   },
@@ -118,13 +119,11 @@ export function LandingFeatures() {
   return (
     <section className="section features" aria-labelledby="features-heading">
       <div className="features-intro">
-        <h2 id="features-heading">
-          From the first registration to the final award
-        </h2>
+        <h2 id="features-heading">One event, every role</h2>
         <p className="section-lead">
-          Real screens from this platform, captured from its fictional
-          demonstration events. Choose a stop to see what each person works
-          with.
+          Organizers, teams, judges and the public each see their part of the
+          same event, so nobody reconciles a form, a spreadsheet and a chat
+          thread afterwards.
         </p>
         <div
           className="feature-route"
@@ -154,8 +153,8 @@ export function LandingFeatures() {
         </div>
         {data?.demo && !data.demo.persona && (
           <p className="features-tour">
-            <Link href="/tour">Walk through these screens yourself</Link> in the
-            guided tour, no account needed.
+            <Link href="/tour">Try each role in the read-only demo</Link>, no
+            account needed.
           </p>
         )}
       </div>
@@ -180,7 +179,7 @@ export function LandingFeatures() {
             <figcaption>
               <h3>{feature.title}</h3>
               <p>{feature.body}</p>
-              <p className="feature-seen">{feature.seen}</p>
+              <p className="feature-view">{feature.view}</p>
             </figcaption>
           </figure>
         </div>
@@ -193,14 +192,15 @@ export function OpenSource() {
   return (
     <section className="open-source" aria-labelledby="open-source-heading">
       <div className="open-source-copy">
-        <h2 id="open-source-heading">Open source, and yours to run</h2>
+        <h2 id="open-source-heading">Read the code. Run your own.</h2>
         <p>
-          OpenInnovation is MIT licensed. Any person or organization can read
-          the code, adapt it and deploy their own platform for their own events.
+          MIT licensed and self-hosted. Fork it, change what doesn&apos;t fit
+          your events and deploy it to your own Azure subscription, where your
+          participants&apos; data stays.
         </p>
         <div className="actions">
           <a className="button" href={sourceUrl}>
-            View the source on GitHub
+            View source on GitHub
           </a>
           <a className="button secondary" href={guideUrl}>
             Read the deployment guide
@@ -211,24 +211,25 @@ export function OpenSource() {
         <li>
           <h3>Get the code</h3>
           <p>
-            Fork or clone the repository. The licence lets you use, change and
-            share it, commercially or not.
+            Clone or fork the repository. MIT lets you use, change and
+            redistribute it, commercially too.
           </p>
         </li>
         <li>
-          <h3>Rehearse locally</h3>
+          <h3>Run it locally</h3>
           <p>
-            On Node.js 24, copy <code>.env.example</code>, set a session secret
-            and run <code>npm run dev</code>. Five synthetic local identities
-            let you try every role without a cloud account.
+            With Node.js 24, copy <code>.env.example</code> to{" "}
+            <code>.env.local</code>, set <code>SESSION_SECRET</code>, then run{" "}
+            <code>npm ci</code> and <code>npm run dev</code>. SQLite and five
+            built-in test identities mean no cloud account.
           </p>
         </li>
         <li>
-          <h3>Deploy your platform</h3>
+          <h3>Deploy to Azure</h3>
           <p>
-            Bicep templates provision Azure Container Apps, private versioned
-            Blob Storage and a managed identity. People sign in with your
-            organization&apos;s Microsoft Entra ID.
+            Bicep provisions a Container App, private versioned Blob Storage and
+            a managed identity. People sign in with your organization&apos;s
+            Microsoft Entra ID.
           </p>
         </li>
       </ol>

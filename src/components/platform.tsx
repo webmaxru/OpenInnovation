@@ -258,7 +258,7 @@ function Shell() {
         <span>OpenInnovation</span>
         <Link href="/privacy">Privacy & participation</Link>
         <a href={sourceUrl}>Source code (MIT)</a>
-        <span>Build together. Submit with confidence.</span>
+        <span>Live work moves. Submissions don&apos;t.</span>
       </footer>
     </>
   );
@@ -351,10 +351,11 @@ function Landing() {
     <>
       <section className="landing-hero">
         <div className="hero-copy">
-          <h1>Ideas deserve a fair path to impact.</h1>
+          <h1>Hackathons with receipts.</h1>
           <p>
-            Find your challenge. Build with your team. Turn a promising idea
-            into a submission you can stand behind.
+            Open-source software for internal hackathons, from registration to
+            results. Submitting freezes a numbered copy of the project, and that
+            copy is all the judges ever see.
           </p>
           <div className="actions">
             <Link className="button" href="/events">
@@ -369,7 +370,8 @@ function Landing() {
           </div>
           {data?.demo && !data.demo.persona && (
             <p className="hero-tour">
-              <Link href="/tour">Take the guided tour</Link>, no account needed.
+              <Link href="/tour">Take the read-only tour</Link>, no account
+              needed.
             </p>
           )}
         </div>
@@ -377,33 +379,40 @@ function Landing() {
       </section>
       <section className="lifecycle" aria-label="Event lifecycle">
         <div>
-          <h2>Find your people</h2>
-          <p>Register, explore challenges and form a team with consent.</p>
-        </div>
-        <div>
-          <h2>Make it real</h2>
+          <h2>Teams by consent</h2>
           <p>
-            Keep working freely. Submit an immutable version when you are ready.
+            Nobody joins a team without accepting an invitation or having a
+            request approved.
           </p>
         </div>
         <div>
-          <h2>Give every idea a fair review</h2>
-          <p>Assigned judges, clear criteria and human-approved results.</p>
+          <h2>Edit live, submit frozen</h2>
+          <p>
+            Work on the project as long as you like. Submitting freezes a
+            numbered, hashed version.
+          </p>
+        </div>
+        <div>
+          <h2>Judged on the record</h2>
+          <p>
+            Judges score the frozen version. Someone other than the chair
+            approves the results.
+          </p>
         </div>
       </section>
       <LandingFeatures />
       <section className="section">
         <div className="section-heading">
-          <h2>Find your next challenge</h2>
+          <h2>Events on this platform</h2>
           <Link href="/events">All events</Link>
         </div>
         {data &&
           (data.events.length ? (
             <EventRows events={realFirst(data.events, data.demo).slice(0, 3)} />
           ) : (
-            <Empty title="The next event starts here">
-              Organizers can sign in to create and publish the first event.
-              Published public events will appear here.
+            <Empty title="No events yet">
+              Organizers sign in to create the first one. Published public
+              events appear here.
             </Empty>
           ))}
       </section>
