@@ -97,10 +97,10 @@ Do not introduce Azure Container Registry or store passwords in the application.
 
    - [x] Redesign: core validation (CLI, auth, Bicep build, ARM validation,
      what-if); preview only, never apply the full infrastructure template.
-   - [ ] Redesign: Docker build and production image smoke test in Linux CI.
+   - [x] Redesign: Docker build and production image smoke test in Linux CI.
    - [x] Redesign: Azure Policy validation on the existing resource scope.
    - [x] Redesign: Node 24 runtime and static least-privilege role review.
-   - [ ] Redesign: local release checks, responsive browser audit, PostgreSQL CI.
+   - [x] Redesign: local release checks, responsive browser audit, PostgreSQL CI.
 
    - [x] Domain cutover: compile both Bicep entry points, ARM validate/what-if,
      review existing role scopes, runtime, applicable policies and live baseline.
@@ -120,6 +120,57 @@ Do not introduce Azure Container Registry or store passwords in the application.
      package engines require >=24. Container Apps runs the supplied Linux image.
 
 ## 7: Validation Proof
+
+### Unslop redesign image-only release (2026-12-09)
+
+Validation renewed: 2026-12-09 22:16 UTC; all checks passed.
+
+- Source: `f8c8dbc270c5cafa0d3e05fde6faf0947c4aac15`, including deployed
+  source `b3342307f224e0e596334bdfba6c77f807967897` as a merge parent.
+- Local `npm run verify` passed: lint, typecheck, 49 unit/integration tests,
+  seven browser journeys and production build. `npm run brand` and
+  `npm run screenshots` completed. The integrated browser audit passed 51 views.
+- Exact-source CI passed:
+  https://github.com/webmaxru/OpenInnovation/actions/runs/48416891696.
+- Exact-source image publication passed:
+  https://github.com/webmaxru/OpenInnovation/actions/runs/48416916159.
+  It repeats full verification, PostgreSQL transaction/migration and browser
+  checks, builds the Linux amd64 Node 24 image and smoke-tests production auth,
+  homepage and health behavior before pushing.
+- Verified immutable image:
+  `ghcr.io/webmaxru/openinnovation@sha256:2e09578b22040365dcbf4cbbe0abae25b660f76a9d29816af9a7caa425b0351e`.
+- 2026-12-09 22:07 UTC: `validate-deployment.ps1 -Scope group
+  -ResourceGroup rg-openinnovation-dev
+  -Subscription d0b7d6ee-17bf-4c4f-b79d-4f6c2cb583fd` passed CLI/auth,
+  Bicep build, ARM validation and what-if with a temporary non-deployable
+  parameter file. That file was removed. The full template's unrelated
+  property changes are not applied; this authorizes only the image update.
+- `az policy assignment list` at the target resource with inherited scopes
+  returned no assignments. Static review verified the two unchanged
+  container-scoped Blob Data Contributor assignments and all Docker Node 24 stages.
+- `az role assignment list --assignee 19503447-fa38-4783-b65c-1a34669bd57a
+  --all` confirmed exactly those two Blob roles, on `platform` and `media`.
+  No role or identity changes are required.
+- `node scripts/verify-deployment.mjs https://openinnovation.salnikov.no`
+  passed against the pre-release baseline after preserving its technical copy
+  and existing smoke-test contract. Interactive Entra account sign-in remains
+  a separate operator check.
+- 2026-12-09 22:20 UTC: the image-only update completed. Revision
+  `openinnovation-dev--0000010` is Healthy and Running, has one replica and
+  receives 100% of traffic. Both latest and latest-ready point to that revision.
+- The production verification script passes on the new revision. Twelve live
+  brand/social assets match local source SHA-256 hashes byte-for-byte.
+  Desktop/mobile theme, feature-tab interaction, and a read-only demo tour
+  were exercised against the live origin with no page errors or overflow.
+- Before/after comparison confirms unchanged identity, environment values,
+  secret references, ingress/certificate, scaling and resource limits.
+  Post-deployment RBAC still has exactly the two container-scoped Blob Data
+  Contributor assignments. No production application records were written.
+- Rollback reference:
+  `ghcr.io/webmaxru/openinnovation@sha256:1bba2de8f68693d5168c1b918458baf78ab8d370293070f2c4fd1101ef843114`.
+  PR https://github.com/webmaxru/OpenInnovation/pull/7 remains open for review.
+  The deployed application source is `f8c8dbc`; subsequent evidence-only
+  commits do not change the running image.
 
 ### Custom hostname
 
