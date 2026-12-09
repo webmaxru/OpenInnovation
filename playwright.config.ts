@@ -2,7 +2,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
-const run = `${process.pid}-${Date.now()}`;
+// Workers inherit this, so specs can reach the server's store (demo CLI).
+process.env.OI_E2E_RUN ??= `${process.pid}-${Date.now()}`;
+const run = process.env.OI_E2E_RUN;
 export default defineConfig({
   testDir: "./tests/e2e",
   timeout: 90000,

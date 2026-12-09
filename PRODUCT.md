@@ -35,7 +35,8 @@ A live project workspace and an official submission are different records: editi
 - Pilot status: do not claim certified scale, a WCAG conformance statement, customers or compliance that the repository does not establish.
 - No AI features exist in the product; do not imply any.
 - Terminology to keep: event, challenge, workspace, submission, receipt, judging, assignments, results, awards, waitlist, team consent.
-- Undecided: licensing (repository states the name does not select an open-source license); production domain.
+- Licensing: MIT (`LICENSE`); the landing page states that anyone may deploy their own platform.
+- Undecided: production domain.
 
 ## Brand Commitments
 

@@ -104,6 +104,13 @@ for this redesign. The application uses Next Image with explicit sizes and
 reserved image space; no third-party image host, client animation or UI text
 baked into the photograph.
 
+The deployed read-only demo, role tour, technical-audience copy and open-source
+guide remain available. Feature tabs use native keyboard patterns and wrap
+on small screens. Their real product screenshots are regenerated with
+`npm run screenshots` after interface changes, never substituted with mock data
+that implies unsupported functionality. Tour navigation is a neutral strip;
+its read-only status remains explicit.
+
 ## Design workflow
 
 Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, is installed under

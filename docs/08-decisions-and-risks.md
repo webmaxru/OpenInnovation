@@ -28,7 +28,7 @@ The decisions below are recommendations for planning. They are not evidence of u
 | D12 | Complete deterministic UI before AI | Essential workflows survive provider failures and are easier to audit | AI is demonstrably useful after core acceptance gates |
 | D13 | External collaboration link first; native Teams later | Integration permissions/provisioning are independent risks | Organization grants consent and support ownership |
 | D14 | Original brand and accessible interaction patterns | Functional inspiration does not require copying assets or visual identity | Brand/design review |
-| D15 | Private repository and no license selected yet | User requested private planning; publication is a separate choice | User explicitly chooses licensing/public release |
+| D15 | Public repository under the MIT License | Any person or organization can run their own platform; the landing page says so | Owner changes the license for future versions |
 
 ## Intentional differences from the observed/documented reference
 
@@ -52,7 +52,7 @@ These are an implementation decision register, not requests to interrupt this pl
 | Q01 | Internal organization event or public/external program? | Internal pilot with optional invited guests | Product owner, before identity design |
 | Q02 | Which identity provider and guest rules? | Existing managed enterprise OIDC provider | Organization admin/security, before B02 |
 | Q03 | Hosting cloud, region and data residency? | Managed regional services; select on compliance/cost/team capability | Technical owner/privacy, before deployment |
-| Q04 | License and eventual repository visibility? | Keep private, defer license | Repository owner, before any public release |
+| Q04 | License and eventual repository visibility? | Resolved: public repository, MIT License (D15) | Repository owner |
 | Q05 | Who may see drafts, published projects, directory fields and results? | Team-only drafts, event-visible projects, opt-in directory contacts | Product/privacy, before B04-B06 |
 | Q06 | Exact challenge counts, team-size and multi-team rules? | One primary, up to five secondary; multiple teams allowed, configurable limit | Event owner, before B09 |
 | Q07 | Required deliverables and media limits? | Cover plus optional/required demo by event; initial 250 MB/120 s video ceiling | Event owner/technical owner, before B07 |

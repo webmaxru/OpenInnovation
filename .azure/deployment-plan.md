@@ -10,10 +10,10 @@ Status: Validated
   North Europe, subscription `d0b7d6ee-17bf-4c4f-b79d-4f6c2cb583fd`.
   Deploy only a verified GHCR image; no infrastructure, identity, secret,
   storage, scale or production-data changes.
-- Local `npm run verify` passed: lint, typecheck, 43 unit/integration tests,
-  six Playwright journeys and production build. The final responsive audit
+- Local `npm run verify` passed: lint, typecheck, 49 unit/integration tests,
+  seven Playwright journeys and production build. The final responsive audit
   passed 51 route/viewport combinations. Existing CSS specificity warnings remain.
-- 2026-12-09 21:49 UTC: the Azure validation helper passed CLI/authentication,
+- 2026-12-09 22:07 UTC: the Azure validation helper passed CLI/authentication,
   Bicep compilation, ARM validation and what-if using current non-secret settings
   and explicit non-deployable dummy secrets. The temporary parameter file was removed.
   The full template preview contains unrelated property changes and is **not**
@@ -25,9 +25,12 @@ Status: Validated
   a release gate before any live image update.
 - Baseline revision `openinnovation-dev--0000009` uses
   `ghcr.io/webmaxru/openinnovation@sha256:1bba2de8f68693d5168c1b918458baf78ab8d370293070f2c4fd1101ef843114`.
-  Its headline is "Hackathons with receipts.", so the pre-release smoke script's
-  expected redesigned headline does not match that old release. The script must
-  pass in full after this rollout, without weakening its assertion.
+  Its published source is `b3342307f224e0e596334bdfba6c77f807967897`, which was
+  not yet on `main`. That source is incorporated to preserve the deployed
+  sealed demo, role tour, technical copy, MIT license and feature gallery.
+  Backend, API, fixture and infrastructure code matches the current live source;
+  no production feature is rolled back. The live baseline smoke script passes.
+  The new gallery screenshots are generated from the redesigned real interface.
 
 ## Custom domain follow-up
 

@@ -6,6 +6,8 @@ OpenInnovation supports event administration, registration and waitlists, consen
 
 Open the [hosted pilot](https://openinnovation.salnikov.no) or start with [local setup and operations](docs/09-technical-foundation.md) and the [implemented stages and release limits](docs/10-implementation-stages.md). The documents below describe the broader product vision; they are not claims that every proposed enterprise feature is implemented.
 
+To explore a populated catalog, [install the five-event demo dataset](test-data/README.md). It includes a read-only guided tour that lets visitors view events as a participant, judge, organizer or publisher without an account, and it re-dates itself daily.
+
 The plan is informed by a signed-in participant walkthrough of [Innovation Studio](https://innovation-studio.microsoft.com/) on **8 December 2026** using desktop Computer Use. Participant screens and accessible help were examined. Organizer, administrator, and judge interfaces were not accessible; their designs are explicit proposals, not claims about the reference implementation.
 
 ## Read the plan
@@ -47,7 +49,17 @@ This repository contains original requirements and abstracted interaction patter
 
 The walkthrough did not submit forms, change profile or registration values, send invitations or messages, react to content, upload media, or change submissions. Ordinary navigation may generate the reference platform's own viewing telemetry. The browser was returned to the event's starting information page.
 
-Repository visibility is public. The name OpenInnovation does not itself select an open-source license; licensing is a separate decision. GHCR package visibility is configured independently and is not changed by the image-publishing workflow.
+Repository visibility is public and the code is released under the [MIT License](LICENSE). GHCR package visibility is configured independently and is not changed by the image-publishing workflow.
+
+## Run your own platform
+
+Any person or organization can fork the repository and deploy their own platform:
+
+1. **Rehearse locally.** With Node.js 24, copy `.env.example` to `.env.local` and set `SESSION_SECRET`, then run `npm ci` and `npm run dev`. Local mode uses SQLite and five synthetic sign-in identities, so no cloud account is needed. See [local setup](docs/09-technical-foundation.md#local-rehearsal).
+2. **Deploy to Azure.** The Bicep templates in `infra/` provision an Azure Container App, private versioned Blob Storage and a user-assigned managed identity. Sign-in uses your own Microsoft Entra ID app registration. See [Azure deployment](docs/09-technical-foundation.md#azure-deployment).
+3. **Publish an image.** The `Publish container image` workflow builds and smoke-tests a digest-pinned image in your fork's GHCR.
+
+Complete the operational and privacy gates in the delivery guide before collecting real participant data.
 
 ## Implementation
 
@@ -62,3 +74,5 @@ The interface follows a daylight fjord field-station theme: an original landscap
 Logo, favicons, app icons, Open Graph, Twitter, GitHub social-preview, square and story images are generated from one script: run `npm run brand` to rebuild them (outputs land in `public/brand/`, `public/icons/` and `src/app/`). The optimized generated landscape is the retained input; rebuilding requires no image service. GitHub does not read the social preview from the repository, so upload `public/brand/github-social-preview.png` under the repository's Settings > Social preview.
 
 The project-local [Unslop skill](.github/skills/unslop/SKILL.md), by Damir Sokolovsky (@heydamir), is installed from `heydamir/unslop` commit `8091f22aaf303843caf45528541f746b4767e3de` under CC BY 4.0, with its license and attribution preserved. Restart the coding-agent session to refresh skill discovery if needed. The redesign applies Unslop's ordered passes, followed by an Impeccable technical audit.
+
+The landing page's feature gallery uses real product screenshots from the sealed demonstration package. Run `npm run screenshots` after interface changes; it uses an isolated temporary database and never modifies production data.

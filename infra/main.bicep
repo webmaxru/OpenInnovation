@@ -45,6 +45,11 @@ param registryPassword string = ''
 @maxValue(5)
 param maxReplicas int = 2
 
+@description('Replicas kept running at all times. 1 avoids cold starts; 0 scales to zero when idle. Must not exceed maxReplicas.')
+@minValue(0)
+@maxValue(5)
+param minReplicas int = 1
+
 var environmentName = '${appName}-env'
 
 resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
@@ -283,7 +288,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
         }
       ]
       scale: {
-        minReplicas: 0
+        minReplicas: minReplicas
         maxReplicas: maxReplicas
         rules: [
           {

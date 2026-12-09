@@ -46,6 +46,7 @@ export function Participant({ event, tab }: { event: Event; tab: string }) {
   const registration = data?.registrations.find(
     (r) => r.eventId === event.id && r.userId === data.user?.id,
   );
+  const demo = data?.demo?.eventIds.includes(event.id);
   return (
     <>
       <div className="page-heading">
@@ -70,6 +71,14 @@ export function Participant({ event, tab }: { event: Event; tab: string }) {
                   Manage registration
                 </Link>
               </>
+            ) : demo ? (
+              data?.demo?.persona ? (
+                <Badge tone="demo">Demonstration event</Badge>
+              ) : (
+                <Link className="button" href="/tour">
+                  See it from the inside
+                </Link>
+              )
             ) : open(event, "registration") ? (
               <Link
                 className="button"

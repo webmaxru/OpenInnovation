@@ -92,7 +92,7 @@ function shareSvg(width, height) {
   const photoHeight = height - photoY;
   const headingSize = portrait ? 112 : stacked ? 76 : 66;
   const headingY = portrait ? 300 : stacked ? 236 : 250;
-  const lines = ["Ideas deserve", "a fair path", "to impact."];
+  const lines = ["Hackathons", "with receipts."];
   const body = [
     `<rect width="${width}" height="${height}" fill="${color.ground}"/>`,
     `<svg x="${photoX}" y="${photoY}" width="${photoWidth}" height="${photoHeight}" viewBox="0 0 ${photoWidth} ${photoHeight}"><image href="${image}" width="${photoWidth}" height="${photoHeight}" preserveAspectRatio="xMaxYMid slice"/></svg>`,
@@ -108,7 +108,7 @@ function shareSvg(width, height) {
   if (stacked) {
     if (portrait) {
       body.push(
-        text("Run complete innovation events.", 32, margin, photoY - 64, {
+        text("Open-source. Human-judged.", 32, margin, photoY - 64, {
           fill: color.muted,
         }).svg,
       );
@@ -130,7 +130,7 @@ function shareSvg(width, height) {
     );
   } else {
     body.push(
-      text("Run complete innovation events.", 24, margin, height - 112, {
+      text("Open-source. Human-judged.", 24, margin, height - 112, {
         fill: color.muted,
       }).svg,
       `<path d="M${margin} ${height - 80}H${photoX - margin}" stroke="${color.line}"/>`,
@@ -143,7 +143,7 @@ function shareSvg(width, height) {
     width,
     height,
     body.join(""),
-    "OpenInnovation: Ideas deserve a fair path to impact",
+    "OpenInnovation: Hackathons with receipts",
   );
 }
 
@@ -225,7 +225,7 @@ for (const [file, width, height] of [
   await png(shareSvg(width, height), width, height, out(file));
 }
 const alt =
-  "OpenInnovation: Ideas deserve a fair path to impact. A calm fjord and a small red boathouse. Run complete innovation events.";
+  "OpenInnovation: Hackathons with receipts. A calm fjord and a small red boathouse. Open-source. Human-judged.";
 await writeFile(out("src/app/opengraph-image.alt.txt"), alt);
 await writeFile(out("src/app/twitter-image.alt.txt"), alt);
 console.log(
