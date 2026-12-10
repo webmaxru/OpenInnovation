@@ -26,6 +26,10 @@ import {
 export function EventEditor({ event }: { event?: Event }) {
   const { run } = usePlatform();
   const router = useRouter();
+  const timezone = event?.timezone ?? "Europe/Helsinki";
+  const timezones = [
+    ...new Set(["UTC", timezone, ...Intl.supportedValuesOf("timeZone")]),
+  ].sort();
   const [challenges, setChallenges] = useState(
     event?.challenges ?? [
       {
@@ -138,13 +142,17 @@ export function EventEditor({ event }: { event?: Event }) {
             value={event?.contact}
             required
           />
-          <Input
-            name="timezone"
-            label="Event timezone (IANA)"
-            value={event?.timezone ?? "Europe/Helsinki"}
-            required
-            help="For example Europe/Helsinki, America/New_York or UTC."
-          />
+          <label className="field">
+            Event timezone
+            <span className="required" aria-hidden="true">
+              Required
+            </span>
+            <select name="timezone" defaultValue={timezone} required>
+              {timezones.map((zone) => (
+                <option key={zone}>{zone}</option>
+              ))}
+            </select>
+          </label>
         </div>
         <label className="field">
           Event visibility
@@ -171,9 +179,14 @@ export function EventEditor({ event }: { event?: Event }) {
         </p>
         <h2>Independent capability windows</h2>
         <p>
-          Enter dates in your browser's local time. All deadlines are stored as
-          UTC instants and closing times are exclusive. Judging must start after
-          submission closes.
+          Enter registration, building, submission and judging times in your
+          browser's timezone ({Intl.DateTimeFormat().resolvedOptions().timeZone}
+          ). The event timezone changes how attendees see deadlines, not how you
+          enter them here.
+        </p>
+        <p>
+          Deadlines are saved in UTC. Closing times are exclusive. Judging can
+          start when submission closes or later.
         </p>
         {Object.entries(windows).map(([key, value]) => (
           <div className="form-grid" key={key}>

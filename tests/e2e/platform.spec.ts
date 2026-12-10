@@ -540,6 +540,18 @@ test("responsive public interface, keyboard navigation and event setup UI", asyn
   await page
     .getByLabel("Organizer support contact")
     .fill("Synthetic organizer");
+  const timezone = page.getByRole("combobox", { name: "Event timezone" });
+  await expect(timezone).toHaveValue("Europe/Helsinki");
+  const zones = await timezone.getByRole("option").allTextContents();
+  expect(new Set(zones).size).toBe(zones.length);
+  expect(zones).toContain("UTC");
+  const registration = page.getByLabel("registration opens");
+  await registration.fill("2000-06-15T10:30");
+  const opensAt = await page.evaluate(() =>
+    new Date(2000, 5, 15, 10, 30).toISOString(),
+  );
+  await timezone.selectOption("Asia/Tokyo");
+  await expect(registration).toHaveValue("2000-06-15T10:30");
   await page.getByRole("button", { name: "Create event draft" }).click();
   await expect(
     page.getByRole("heading", { name: "Run your event" }),
@@ -548,6 +560,15 @@ test("responsive public interface, keyboard navigation and event setup UI", asyn
     path: testInfo.outputPath("organizer-workspace.png"),
     fullPage: true,
   });
+  const eventId = page.url().split("/").at(-2);
+  const saved = (await state(page)).events.find(
+    (event) => event.id === eventId,
+  );
+  expect(saved?.timezone).toBe("Asia/Tokyo");
+  expect(saved?.windows.registration.opensAt).toBe(opensAt);
+  await page.getByRole("button", { name: "Edit configuration" }).click();
+  await expect(timezone).toHaveValue("Asia/Tokyo");
+  await expect(registration).toHaveValue("2000-06-15T10:30");
 });
 
 // Runs the operator CLI against the running server's own store.
