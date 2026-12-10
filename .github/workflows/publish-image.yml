@@ -29,9 +29,10 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      IMAGE: ghcr.io/webmaxru/openinnovation:sha-${{ github.sha }}
       TEST_POSTGRES_URL: postgresql://postgres:local-ci-only@localhost:5432/postgres
     steps:
+      - name: Set image name for this repository
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA}" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -59,11 +60,13 @@ jobs:
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=MIT
       - name: Smoke test production image
         shell: bash
         run: |
           set -euo pipefail
           docker run --detach --name openinnovation-smoke \
+            --env APP_ORIGIN=https://events.example.org \
             --publish 127.0.0.1:3000:3000 "$IMAGE"
           if ! curl --fail --silent --show-error --retry 30 --retry-all-errors \
             --connect-timeout 2 --max-time 5 --retry-delay 2 --retry-max-time 120 \
@@ -75,6 +78,7 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:3000/ > homepage.html
           grep -q '<title>OpenInnovation</title>' homepage.html
           grep -q 'Ideas deserve a fair path to impact.' homepage.html
+          grep -Fq 'property="og:image" content="https://events.example.org/opengraph-image' homepage.html
           curl --fail --silent --show-error http://127.0.0.1:3000/api/auth/config > auth.json
           node -e 'const fs = require("node:fs"); const config = JSON.parse(fs.readFileSync("auth.json")); if(config.local || config.accounts.length) process.exit(1)'
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3000/api/ready)" = 503
