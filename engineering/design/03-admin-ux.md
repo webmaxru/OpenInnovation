@@ -79,7 +79,7 @@ These are separate choices. Public event information must not accidentally expos
 
 ### Step 2: dates and capabilities
 
-Configure event timezone using an IANA zone, not a fixed UTC offset. Enter open/close instants for:
+Choose the event timezone from the list of IANA zones. It controls how deadlines are displayed to attendees, not how they are entered. In the event editor, enter opening and closing times in the browser's local timezone; they are stored as UTC instants. Configure windows for:
 
 - Registration and registration editing.
 - Project creation and live editing.
