@@ -65,6 +65,9 @@ Do not introduce Azure Container Registry or store passwords in the application.
 
 ## All validation checks pass
 
+   - [x] Timezone picker: validate the existing Azure target, ARM template and what-if (preview only).
+   - [x] Timezone picker: verify the source, production build and Linux image in the image-publishing workflow.
+   - [x] Timezone picker: check applicable Azure policies and storage roles before the image-only rollout.
    - [x] Domain cutover: compile both Bicep entry points, ARM validate/what-if,
      review existing role scopes, runtime, applicable policies and live baseline.
    - [x] Follow-up: Azure CLI/auth, Bicep compile, ARM validation and what-if
@@ -83,6 +86,28 @@ Do not introduce Azure Container Registry or store passwords in the application.
      package engines require >=24. Container Apps runs the supplied Linux image.
 
 ## 7: Validation Proof
+
+### Event timezone picker (2026-12-10, 21:52 UTC)
+
+- Baseline: production revision `openinnovation-dev--0000011` served source
+  `b334230`, returned ready and still contained the free-text timezone field.
+- `validate-deployment.ps1 -Scope group` passed for `rg-openinnovation-dev`
+  with non-deployable placeholder parameters: CLI/auth, Bicep compilation, ARM
+  validation and what-if. The full template preview included unrelated changes
+  and is not applied. The only deployment operation is an image update.
+- `az policy assignment list` found no applicable assignments; `az role assignment
+  list` confirmed the existing app identity's two container-scoped Blob Data
+  Contributor grants match `infra/main.bicep`. Neither runtime nor roles change.
+- [Publish run 48655082784](https://github.com/webmaxru/OpenInnovation/actions/runs/48655082784)
+  verified source `3b33d7cb1701e912c8d5fb238c03cd6c9864b4cf`, including
+  production build, SQLite/PostgreSQL browser journeys, Node 24 Linux image
+  build and container smoke test. Published image:
+  `ghcr.io/webmaxru/openinnovation@sha256:86d39df3e8b58fa4646f840df7f13e3c3a762be5eb35376fca6cc4044636fbfa`.
+- The image-only update created `openinnovation-dev--0000012`, healthy and
+  running with 100% of traffic. The live `/events/new` client bundle contains
+  the timezone picker and deadline guidance instead of the old text field.
+  `verify-deployment.mjs` passed on `https://openinnovation.salnikov.no`,
+  including health, readiness and the Entra redirect. No live event was created.
 
 ### Custom hostname
 
