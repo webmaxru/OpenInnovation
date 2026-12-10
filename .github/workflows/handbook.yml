@@ -1,0 +1,58 @@
+name: Publish handbook
+
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+      - "website/**"
+      - "public/brand/**"
+      - "src/assets/screens/**"
+      - ".github/workflows/handbook.yml"
+  push:
+    branches: [main]
+    tags: ["handbook-v*"]
+    paths:
+      - "docs/**"
+      - "website/**"
+      - "public/brand/**"
+      - "src/assets/screens/**"
+      - ".github/workflows/handbook.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci --prefix website
+      - run: npm run build --prefix website
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push'
+        with:
+          path: website/build
+
+  publish:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: handbook-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

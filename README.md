@@ -4,6 +4,8 @@ OpenInnovation is a self-hosted web app for running small hackathons and innovat
 
 ## Guides by role
 
+Start with the **[OpenInnovation Handbook](https://salnikov.no/OpenInnovation/)** or read [Getting started](docs/getting-started.md) here. The handbook includes a practice event, illustrated submission and judging guides, and help with access, deadlines and results.
+
 | Guide | What you'll do |
 | --- | --- |
 | [Event organizer](docs/event-organizer.md) | Configure and publish the event, manage registration, and appoint judges. |
@@ -50,6 +52,8 @@ These are proposed improvements, not features available today:
 For a bug report, include the steps to reproduce it with synthetic data. For a change to registration, submissions or judging, include a test that exercises the affected role. Install Chromium with `npx playwright install chromium`, then run `npm run verify` for lint, type checks, unit tests, browser tests and the production build. PostgreSQL-specific checks are described in the [operator guide](docs/operations.md).
 
 For the original requirements and their implementation status, see the [engineering design records](engineering/design/README.md) and [plan-to-implementation review](engineering/design/implementation-review.md). Keep product and operator instructions in `docs/`; keep engineering plans, decisions and reviews in `engineering/design/`.
+
+The handbook builds directly from `docs/`, independently of the Next.js app. See [building and publishing the handbook](website/README.md) for preview commands and the GitHub Pages release process.
 
 For interface changes, see the [design system](DESIGN.md). Run `npm run brand` to regenerate the logo, icons and social preview images. Run `npm run screenshots` to refresh the landing page's feature screens using the synthetic tour data; stop other `next dev` processes for this checkout first.
 

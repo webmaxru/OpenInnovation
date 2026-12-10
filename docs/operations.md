@@ -1,6 +1,6 @@
 # Hosting and recovery
 
-For the local SQLite demo, see the [quick start](../README.md#try-it-locally).
+For the local SQLite demo, see the [quick start](https://github.com/webmaxru/OpenInnovation#try-it-locally).
 The following instructions are for operators running a shared event.
 
 ## Authentication and authorization
@@ -20,7 +20,7 @@ Event grants are explicit; registration and project membership cannot grant
 organizer/judge/publisher rights. Public projections exclude private drafts.
 Entra MFA and Conditional Access remain tenant responsibilities.
 
-The optional [guided tour](../test-data/README.md#guided-tour) is separate
+The optional [guided tour](first-event.md#look-around-without-registering) is separate
 from local rehearsal sign-in. It grants a two-hour read-only session as a
 fictional persona only when the demo has been installed. Tour users see
 non-demo events as anonymous visitors do. Removing the demo ends tour access.
@@ -92,8 +92,8 @@ migration CLI itself is executed by the integration test.
 
 ## Azure deployment
 
-Use [the resource-group template](../infra/main.bicep) for an existing group, or
-[the subscription template](../infra/deploy.bicep) to create the group.
+Use [the resource-group template](https://github.com/webmaxru/OpenInnovation/blob/main/infra/main.bicep) for an existing group, or
+[the subscription template](https://github.com/webmaxru/OpenInnovation/blob/main/infra/deploy.bicep) to create the group.
 Required parameters are `appName`, immutable `image`, `appOrigin`,
 `oidcClientId`, `bootstrapAdminObjectId`, secure `oidcClientSecret` and
 secure `sessionSecret`; `oidcTenantId` defaults to the deployment tenant.
