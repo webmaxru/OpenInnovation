@@ -1,5 +1,6 @@
 .git
 .github
+website
 .next
 .azure
 node_modules

@@ -1,0 +1,44 @@
+:root {
+  --ifm-color-primary: #0b6470;
+  --ifm-color-primary-dark: #0a5a65;
+  --ifm-color-primary-darker: #09555f;
+  --ifm-color-primary-darkest: #08464e;
+  --ifm-color-primary-light: #0c6e7b;
+  --ifm-color-primary-lighter: #0d7381;
+  --ifm-color-primary-lightest: #0e8292;
+  --ifm-font-family-base: "Segoe UI", system-ui, sans-serif;
+  --ifm-heading-color: #0a2230;
+  --ifm-link-decoration: underline;
+  --ifm-line-height-base: 1.65;
+  --ifm-navbar-background-color: #f8fbfa;
+}
+
+[data-theme="dark"] {
+  --ifm-color-primary: #86d8d5;
+  --ifm-color-primary-dark: #6bcfcb;
+  --ifm-color-primary-darker: #5ecbc6;
+  --ifm-color-primary-darkest: #3ab8b2;
+  --ifm-color-primary-light: #a1e1df;
+  --ifm-color-primary-lighter: #afe6e4;
+  --ifm-color-primary-lightest: #d7f3f2;
+  --ifm-heading-color: #e9f4f3;
+  --ifm-background-color: #0a2230;
+  --ifm-navbar-background-color: #061a25;
+}
+
+.markdown > p,
+.markdown > ol,
+.markdown > ul {
+  max-width: 74ch;
+}
+
+.markdown h1 {
+  font-size: clamp(32px, 3.8vw, 50px);
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+.markdown img {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 4px;
+}

@@ -1,6 +1,8 @@
 node_modules/
 .next/
 out/
+/website/.docusaurus/
+/website/build/
 coverage/
 .env
 .env.*
