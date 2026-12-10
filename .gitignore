@@ -10,8 +10,8 @@ npm-debug.log*
 .data/
 test-results/
 playwright-report/
-.azure/*.parameters.json
-/.impeccable/hook.cache.json
-/.azure/*-status.json
+/.azure/
+/.impeccable/
+*.secret.parameters.json
 /infra/main.json
 /infra/deploy.json

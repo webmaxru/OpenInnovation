@@ -1,6 +1,6 @@
 # Architecture, integrations and quality
 
-This document recommends an implementation approach. Nothing here asserts how Innovation Studio is built.
+This document records the proposed architecture. For the architecture that shipped, see the [implementation review](implementation-review.md#architecture-and-release-gates).
 
 ## Recommended starting architecture
 

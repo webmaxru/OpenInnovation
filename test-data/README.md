@@ -1,6 +1,6 @@
 # Demo events
 
-From the repository root, complete the [local setup](../docs/09-technical-foundation.md#local-rehearsal) first. These commands load the app's `.env*` configuration. They are optional; neither app startup nor migration installs the demo.
+From the repository root, complete the [local setup](../README.md#try-it-locally) first. These commands load the app's `.env*` configuration. They are optional; neither app startup nor migration installs the demo.
 
 ```sh
 npm run demo:add

@@ -1,76 +1,57 @@
 # OpenInnovation
 
-**A working small-event hackathon platform, with staged delivery and explicit production gates.**
+OpenInnovation is a self-hosted web app for running small hackathons and innovation challenges, from registration through judging and awards. A team can keep editing its project after the deadline: judges review the numbered snapshot the team submitted, not the changing workspace.
 
-OpenInnovation supports event administration, registration and waitlists, consent-based teams, private workspaces, immutable submissions, assigned human judging, independently approved results, ideas, social features, schedules and identified surveys.
+## What you can do
 
-Open the [hosted pilot](https://openinnovation.salnikov.no) or start with [local setup and operations](docs/09-technical-foundation.md) and the [implemented stages and release limits](docs/10-implementation-stages.md). The documents below describe the broader product vision; they are not claims that every proposed enterprise feature is implemented.
+| Who | Features |
+| --- | --- |
+| Organizers | Set challenges, registration and submission windows, team limits and judging criteria. Approve registrations, manage waitlists, schedule sessions and export event data to CSV. |
+| Participants | Share ideas, form teams by invitation or request, work on a private draft and publish a project page. Submit a snapshot with supporting media and get a receipt. |
+| Judges and publishers | Review assigned submissions, declare conflicts and score against a weighted rubric. A chair proposes awards; a separate publisher approves the results before release. |
+| Event community | Find collaborators in an opt-in directory, bookmark projects, comment, RSVP to sessions, download calendar entries and respond to identified surveys. |
 
-To explore a populated catalog, [install the five-event demo dataset](test-data/README.md). It includes a read-only guided tour that lets visitors view events as a participant, judge, organizer or publisher without an account, and it re-dates itself daily.
+## Try it locally
 
-The plan is informed by a signed-in participant walkthrough of [Innovation Studio](https://innovation-studio.microsoft.com/) on **8 December 2026** using desktop Computer Use. Participant screens and accessible help were examined. Organizer, administrator, and judge interfaces were not accessible; their designs are explicit proposals, not claims about the reference implementation.
+You need **Node.js 24 or newer** and npm. Install **FFmpeg and FFprobe** on your `PATH` for video uploads. The local demo uses SQLite and synthetic accounts; it needs no cloud subscription or identity provider.
 
-## Read the plan
+1. From the repository root, run `npm ci`.
+2. Copy [`.env.example`](.env.example) to `.env.local`. Generate a signing key with the command below and paste the output after `SESSION_SECRET=` in `.env.local`. Keep this file private.
 
-| Document | What it answers |
-|---|---|
-| [Research evidence and coverage](docs/00-research-evidence.md) | What was actually observed, what help describes, what remains unknown |
-| [Product scope and feature requirements](docs/01-product-requirements.md) | What to build, why, priorities, and feature-level acceptance criteria |
-| [Participant experience](docs/02-participant-ux.md) | Navigation, screen layouts, forms, team formation, submission, and recovery |
-| [Organizer and admin experience](docs/03-admin-ux.md) | Event setup, configuration, operations, moderation, judging setup, and reporting |
-| [Judge and chair experience](docs/04-judge-ux.md) | Assignments, conflicts, scoring, moderation, ties, and awards |
-| [Domain model, permissions, and lifecycle](docs/05-domain-permissions-lifecycle.md) | Entities, states, authorization, deadlines, snapshots, and invariants |
-| [Architecture, integrations, and quality](docs/06-architecture-and-quality.md) | Proposed implementation, interfaces, security, accessibility, and operational targets |
-| [Delivery backlog and verification](docs/07-delivery-and-verification.md) | Dependency-aware epics, release gates, estimates, and acceptance scenarios |
-| [Decisions, assumptions, and risks](docs/08-decisions-and-risks.md) | Recommended defaults, intentional differences, unresolved decisions, and discovery gaps |
+   ```sh
+   node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
+   ```
 
-## Recommended delivery strategy
+3. Run `npm run dev -- --hostname 127.0.0.1` and open [localhost:3000](http://localhost:3000).
+4. Choose **Sign in**, then **Sam Builder** under **Local rehearsal accounts** to join the sample event, *Build for better*. To try event management, sign in as **Alex Organizer** in a separate browser profile.
 
-Build a **complete small-event lifecycle first**, rather than a large participant catalog with no way to administer or judge it. The first operational release must support event configuration, registration, project teams, validated immutable submissions, assigned human judging, and controlled results publication.
+Local event data and uploaded media persist under `.data/`. The rehearsal accounts and SQLite backend are disabled in production.
 
-Then extend to ideas, advanced discovery, mentoring, side events, surveys, organizational integrations, and an optional AI assistant. AI is not a prerequisite for any essential workflow and must never select winners autonomously.
+For a read-only tour as a participant, organizer, judge or publisher, [install the optional demo dataset](test-data/README.md). It adds five synthetic events and refreshes their dates daily.
 
-The central design rule is:
+## Hosting an event
 
-> A live project workspace and an official submission are different records. Editing the workspace must not silently change what judges evaluate.
+The app uses Next.js, React and TypeScript. The [operator guide](docs/operations.md) covers Microsoft Entra sign-in, container deployment, Azure Blob Storage, the optional PostgreSQL backend and backup recovery.
 
-## Evidence notation
+The current storage model serializes writes and caps event-platform state at **16 MiB**, including on PostgreSQL. There is no rated participant capacity. Before inviting participants, rehearse your expected load and a restore, and publish your event's privacy notice, retention policy and support contact. Uploaded media is re-encoded, not malware-scanned.
 
-- **O - Observed:** visible in the participant UI. A visible control does not prove its server behavior.
-- **D - Documented:** described in accessible platform help or event information, but not executed.
-- **P - Proposed:** an OpenInnovation design decision or inference, including every admin and judge screen.
-- **U - Unverified:** inaccessible, disabled, not exercised, or dependent on an unknown configuration.
+## Roadmap
 
-Detailed field limits, scoring formulas, service levels, timelines, and implementation technologies are **proposals**, unless a document explicitly says otherwise.
+These are proposed improvements, not features available today:
 
-## Scope and information handling
+- **Larger events:** Split the single state record into relational tables so unrelated event operations can proceed independently.
+- **Media and notifications:** Move media processing and scanning into background jobs; add delivery and retry handling for external notifications.
+- **Competition formats:** Support multiple judging rounds and auditable corrections after results have been published.
+- **Privacy and operations:** Give operators tools for retention and erasure, and alerts for storage pressure and failed jobs.
 
-This repository contains original requirements and abstracted interaction patterns, not a copy of the reference product's code, branding, page prose, or proprietary assets. It intentionally excludes participant identities, project content, internal links, record identifiers, screenshots, recordings, credentials, and exports from the signed-in environment.
+## Contributing
 
-The walkthrough did not submit forms, change profile or registration values, send invitations or messages, react to content, upload media, or change submissions. Ordinary navigation may generate the reference platform's own viewing telemetry. The browser was returned to the event's starting information page.
+For a bug report, include the steps to reproduce it with synthetic data. For a change to registration, submissions or judging, include a test that exercises the affected role. Install Chromium with `npx playwright install chromium`, then run `npm run verify` for lint, type checks, unit tests, browser tests and the production build. PostgreSQL-specific checks are described in the [operator guide](docs/operations.md).
 
-Repository visibility is public and the code is released under the [MIT License](LICENSE). GHCR package visibility is configured independently and is not changed by the image-publishing workflow.
+For the original requirements and their implementation status, see the [engineering design records](engineering/design/README.md) and [plan-to-implementation review](engineering/design/implementation-review.md). Keep product and operator instructions in `docs/`; keep engineering plans, decisions and reviews in `engineering/design/`.
 
-## Run your own platform
+For interface changes, see the [design system](DESIGN.md). Run `npm run brand` to regenerate the logo, icons and social preview images. Run `npm run screenshots` to refresh the landing page's feature screens using the synthetic tour data; stop other `next dev` processes for this checkout first.
 
-Any person or organization can fork the repository and deploy their own platform:
+## License
 
-1. **Rehearse locally.** With Node.js 24, copy `.env.example` to `.env.local` and set `SESSION_SECRET`, then run `npm ci` and `npm run dev`. Local mode uses SQLite and five synthetic sign-in identities, so no cloud account is needed. See [local setup](docs/09-technical-foundation.md#local-rehearsal).
-2. **Deploy to Azure.** The Bicep templates in `infra/` provision an Azure Container App, private versioned Blob Storage and a user-assigned managed identity. Sign-in uses your own Microsoft Entra ID app registration. See [Azure deployment](docs/09-technical-foundation.md#azure-deployment).
-3. **Publish an image.** The `Publish container image` workflow builds and smoke-tests a digest-pinned image in your fork's GHCR.
-
-Complete the operational and privacy gates in the delivery guide before collecting real participant data.
-
-## Implementation
-
-Next.js/React provides participant, organizer, judge/chair and organization-admin workspaces. Authorization and commands run on the server. SQLite is used only locally; Azure uses private, versioned Blob Storage with optimistic transactional writes and managed identity. Managed sign-in uses Entra OIDC with PKCE.
-
-The production image includes FFmpeg and image sanitization. CI checks types, business invariants, persistence and browser journeys. GHCR supplies digest-pinned images to Azure Container Apps, with no ACR. Before collecting real participant data, complete the operational/privacy gates in the delivery guide; a successful deployment alone does not satisfy them.
-
-## Design and brand
-
-The interface follows a "fjords" theme: a nautical-chart world built around a U-valley cross-section with one red sounding dot. See `PRODUCT.md` for the product record and `DESIGN.md` for tokens and rules. Fonts (Schibsted Grotesk, Spectral Italic) are self-hosted in `src/app/fonts/` under the SIL Open Font License; the licence texts sit beside them.
-
-Logo, favicons, app icons and the Open Graph, Twitter and GitHub social-preview images are generated from one script: run `npm run brand` to rebuild them (outputs land in `public/brand/`, `public/icons/` and `src/app/`). GitHub does not read the social preview from the repository, so upload `public/brand/github-social-preview.png` under the repository's Settings > Social preview.
-
-The landing page's feature screens are real captures of the demonstration events. Run `npm run screenshots` to regenerate them in `src/assets/screens/`; it starts a private local server on port 3300 with a temporary database, installs the demo data, signs in as each tour persona and writes 1600px WebP images. Run it after visible changes to those pages, and stop any other `next dev` first.
+OpenInnovation is licensed under the [MIT License](LICENSE). The bundled [Schibsted Grotesk](src/app/fonts/SchibstedGrotesk-OFL.txt) and [Spectral](src/app/fonts/Spectral-OFL.txt) fonts retain their respective SIL Open Font License notices.

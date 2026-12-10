@@ -286,12 +286,11 @@ function Routes({ parts, event }: { parts: string[]; event?: Event }) {
         </p>
         <h2>Retention and support</h2>
         <p>
-          This deployment is for a controlled pilot. Before collecting real
-          participant data, the operator must publish the organization-specific
-          privacy notice, retention schedule, lawful basis, contact and appeal
-          process. Do not upload sensitive or regulated data. Contact the
-          organizer shown on each event to request access correction or data
-          removal.
+          Before collecting participant data, the operator must publish the
+          organization's privacy notice, retention schedule, lawful basis,
+          contact and appeal process. Do not upload sensitive or regulated data.
+          Contact the organizer shown on each event to request access,
+          correction or data removal.
         </p>
         <h2>External links</h2>
         <p>

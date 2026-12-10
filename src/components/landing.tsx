@@ -13,7 +13,7 @@ import workspaceShot from "@/assets/screens/workspace.webp";
 import { usePlatform } from "./platform-context";
 
 export const sourceUrl = "https://github.com/webmaxru/OpenInnovation";
-const guideUrl = `${sourceUrl}/blob/main/docs/09-technical-foundation.md#azure-deployment`;
+const guideUrl = `${sourceUrl}/blob/main/docs/operations.md#azure-deployment`;
 
 type Feature = {
   id: string;
