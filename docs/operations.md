@@ -20,6 +20,11 @@ Event grants are explicit; registration and project membership cannot grant
 organizer/judge/publisher rights. Public projections exclude private drafts.
 Entra MFA and Conditional Access remain tenant responsibilities.
 
+The optional [guided tour](../test-data/README.md#guided-tour) is separate
+from local rehearsal sign-in. It grants a two-hour read-only session as a
+fictional persona only when the demo has been installed. Tour users see
+non-demo events as anonymous visitors do. Removing the demo ends tour access.
+
 Login transactions expire after ten minutes. If consent or account selection
 takes longer, the callback returns to the sign-in page with a fresh-start link;
 it never reuses an expired authorization code or relaxes state/nonce checks.
@@ -112,8 +117,9 @@ broad write token. No Azure Container Registry is provisioned.
 
 The template provisions:
 
-- A scale-to-zero Container Apps environment/app, 0-2 replicas by default,
-  0.5 vCPU / 1 GiB per replica, HTTPS only.
+- An HTTPS-only Container App, 1-2 replicas by default, with 0.5 vCPU /
+  1 GiB per replica. Set `minReplicas` to 0 in the resource-group template
+  to allow scale-to-zero and cold starts.
 - A user-assigned managed identity with Blob Data Contributor scoped to the
   application's `platform` and `media` containers.
 - Private Standard LRS Blob Storage, shared keys disabled, versioning and
@@ -122,9 +128,10 @@ The template provisions:
 
 The app uses ETag-conditional transactions on `platform/state.json`, not
 ephemeral container storage. Storage/network/version history and active compute
-incur charges even when replicas scale to zero. The template does not enable
+incur charges, including idle compute for the default always-on replica.
+The template does not enable
 persisted log collection; configure retained monitoring/budgets before live
-participant intake. Cold starts are expected.
+participant intake.
 
 ### Custom hostname (optional)
 

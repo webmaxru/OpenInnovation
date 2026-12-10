@@ -27,6 +27,8 @@ You need **Node.js 24 or newer** and npm. Install **FFmpeg and FFprobe** on your
 
 Local event data and uploaded media persist under `.data/`. The rehearsal accounts and SQLite backend are disabled in production.
 
+For a read-only tour as a participant, organizer, judge or publisher, [install the optional demo dataset](test-data/README.md). It adds five synthetic events and refreshes their dates daily.
+
 ## Hosting an event
 
 The app uses Next.js, React and TypeScript. The [operator guide](docs/operations.md) covers Microsoft Entra sign-in, container deployment, Azure Blob Storage, the optional PostgreSQL backend and backup recovery.
@@ -46,7 +48,9 @@ These are proposed improvements, not features available today:
 
 For a bug report, include the steps to reproduce it with synthetic data. For a change to registration, submissions or judging, include a test that exercises the affected role. Install Chromium with `npx playwright install chromium`, then run `npm run verify` for lint, type checks, unit tests, browser tests and the production build. PostgreSQL-specific checks are described in the [operator guide](docs/operations.md).
 
-For interface changes, see the [design system](DESIGN.md). Run `npm run brand` to regenerate the logo, icons and social preview images.
+For the original requirements and their implementation status, see the [engineering design records](engineering/design/README.md) and [plan-to-implementation review](engineering/design/implementation-review.md). Keep product and operator instructions in `docs/`; keep engineering plans, decisions and reviews in `engineering/design/`.
+
+For interface changes, see the [design system](DESIGN.md). Run `npm run brand` to regenerate the logo, icons and social preview images. Run `npm run screenshots` to refresh the landing page's feature screens using the synthetic tour data; stop other `next dev` processes for this checkout first.
 
 ## License
 

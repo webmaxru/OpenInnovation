@@ -8,8 +8,10 @@ import { BrandMark, FjordChart } from "./brand";
 import { Community } from "./community";
 import { Competition } from "./competition";
 import { EventAdmin, EventEditor, OrganizationAdmin } from "./event-admin";
+import { LandingFeatures, OpenSource, sourceUrl } from "./landing";
 import { Participant, ProjectPage } from "./participant";
 import { PlatformProvider, usePlatform } from "./platform-context";
+import { exitTour, TourBar, TourPage } from "./tour";
 import {
   Action,
   Badge,
@@ -66,6 +68,7 @@ function Shell() {
         r.userId === data.user?.id &&
         ["judge", "chair", "publisher"].includes(r.role),
     );
+  const demoEvent = !!event && !!data?.demo?.eventIds.includes(event.id);
   return (
     <>
       <a className="skip-link" href="#main">
@@ -131,10 +134,22 @@ function Shell() {
               Organization
             </Link>
           )}
+          {data?.demo && !data.demo.persona && (
+            <Link
+              href="/tour"
+              aria-current={parts[0] === "tour" ? "page" : undefined}
+            >
+              Take the tour
+            </Link>
+          )}
           {!data?.user ? (
             <Link href="/login" className="button compact">
               Sign in
             </Link>
+          ) : data.demo?.persona ? (
+            <button className="text-button" type="button" onClick={exitTour}>
+              Exit tour
+            </button>
           ) : (
             <button
               className="text-button"
@@ -152,6 +167,7 @@ function Shell() {
           )}
         </nav>
       </header>
+      <TourBar />
       <div
         className={
           event
@@ -168,6 +184,7 @@ function Shell() {
             </Link>
             <h2>{event.title}</h2>
             <Badge>{event.status}</Badge>
+            {demoEvent && <Badge tone="demo">Demo</Badge>}
             <nav aria-label="Event">
               {eventTabs.map(([path, label]) => (
                 <Link
@@ -195,10 +212,20 @@ function Shell() {
                 </Link>
               )}
             </nav>
-            <p className="sidebar-note">
-              Live work and official submissions are separate. Judges review
-              only your submitted version.
-            </p>
+            {demoEvent ? (
+              <p className="sidebar-note">
+                A demonstration event: the people and records are fictional and
+                read-only for everyone.{" "}
+                {!data?.demo?.persona && (
+                  <Link href="/tour">See it from the inside.</Link>
+                )}
+              </p>
+            ) : (
+              <p className="sidebar-note">
+                Live work and official submissions are separate. Judges review
+                only your submitted version.
+              </p>
+            )}
           </aside>
         )}
         <main id="main" className="main-content">
@@ -230,7 +257,8 @@ function Shell() {
       <footer className="app-footer">
         <span>OpenInnovation</span>
         <Link href="/privacy">Privacy & participation</Link>
-        <span>Build together. Submit with confidence.</span>
+        <a href={sourceUrl}>Source code (MIT)</a>
+        <span>Live work moves. Submissions don&apos;t.</span>
       </footer>
     </>
   );
@@ -273,6 +301,7 @@ function Routes({ parts, event }: { parts: string[]; event?: Event }) {
       </section>
     );
   if (!data) return null;
+  if (parts[0] === "tour") return <TourPage />;
   if (parts[0] === "events" && !parts[1]) return <EventList />;
   if (parts[0] === "events" && parts[1] === "new")
     return data.user?.admin ? <EventEditor /> : <Denied />;
@@ -321,10 +350,11 @@ function Landing() {
     <>
       <section className="landing-hero">
         <div className="hero-copy">
-          <h1>Ideas deserve a fair path to impact.</h1>
+          <h1>Hackathons with receipts.</h1>
           <p>
-            Find your challenge. Build with your team. Turn a promising idea
-            into a submission you can stand behind.
+            Open-source software for internal hackathons, from registration to
+            results. Submitting freezes a numbered copy of the project, and that
+            copy is all the judges ever see.
           </p>
           <div className="actions">
             <Link className="button" href="/events">
@@ -337,50 +367,77 @@ function Landing() {
               Open my workspace
             </Link>
           </div>
+          {data?.demo && !data.demo.persona && (
+            <p className="hero-tour">
+              <Link href="/tour">Take the read-only tour</Link>, no account
+              needed.
+            </p>
+          )}
         </div>
         <FjordChart />
       </section>
       <section className="lifecycle" aria-label="Event lifecycle">
         <div>
-          <h2>Find your people</h2>
-          <p>Register, explore challenges and form a team with consent.</p>
-        </div>
-        <div>
-          <h2>Make it real</h2>
+          <h2>Teams by consent</h2>
           <p>
-            Keep working freely. Submit an immutable version when you are ready.
+            Nobody joins a team without accepting an invitation or having a
+            request approved.
           </p>
         </div>
         <div>
-          <h2>Give every idea a fair review</h2>
-          <p>Assigned judges, clear criteria and human-approved results.</p>
+          <h2>Edit live, submit frozen</h2>
+          <p>
+            Work on the project as long as you like. Submitting freezes a
+            numbered, hashed version.
+          </p>
+        </div>
+        <div>
+          <h2>Judged on the record</h2>
+          <p>
+            Judges score the frozen version. Someone other than the chair
+            approves the results.
+          </p>
         </div>
       </section>
+      <LandingFeatures />
       <section className="section">
         <div className="section-heading">
-          <h2>Find your next challenge</h2>
+          <h2>Events on this platform</h2>
           <Link href="/events">All events</Link>
         </div>
         {data &&
           (data.events.length ? (
-            <EventRows events={data.events.slice(0, 3)} />
+            <EventRows events={realFirst(data.events, data.demo).slice(0, 3)} />
           ) : (
-            <Empty title="The next event starts here">
-              Organizers can sign in to create and publish the first event.
-              Published public events will appear here.
+            <Empty title="No events yet">
+              Organizers sign in to create the first one. Published public
+              events appear here.
             </Empty>
           ))}
       </section>
+      <OpenSource />
     </>
   );
 }
+// Demonstration events stay visible but never crowd out real ones.
+function realFirst(events: Event[], demo?: { eventIds: string[] } | null) {
+  const ids = new Set(demo?.eventIds ?? []);
+  return [
+    ...events.filter((e) => !ids.has(e.id)),
+    ...events.filter((e) => ids.has(e.id)),
+  ];
+}
 function EventRows({ events }: { events: Event[] }) {
+  const { data } = usePlatform();
   return (
     <div className="event-list">
       {events.map((event) => (
         <Link className="event-row" href={`/events/${event.id}`} key={event.id}>
           <div>
             <Badge>{event.status}</Badge>
+            {data?.demo?.eventIds.includes(event.id) && (
+              <Badge tone="demo">Demo</Badge>
+            )}
             <h3>{event.title}</h3>
             <p>{event.summary}</p>
           </div>
@@ -399,10 +456,12 @@ function EventRows({ events }: { events: Event[] }) {
 function EventList() {
   const { data } = usePlatform();
   const [query, setQuery] = useState("");
-  const events =
+  const events = realFirst(
     data?.events.filter((e) =>
       `${e.title} ${e.summary}`.toLowerCase().includes(query.toLowerCase()),
-    ) ?? [];
+    ) ?? [],
+    data?.demo,
+  );
   return (
     <>
       <div className="page-heading">
@@ -662,7 +721,7 @@ function Login() {
   const [accounts, setAccounts] = useState<{ id: string; name: string }[]>([]);
   const [error, setError] = useState("");
   const router = useRouter();
-  const { reload } = usePlatform();
+  const { data, reload } = usePlatform();
   useEffect(() => {
     fetch("/api/auth/config")
       .then(async (r) => {
@@ -691,6 +750,12 @@ function Login() {
           Continue with Microsoft
         </a>
         {error && <p role="alert">{error}</p>}
+        {data?.demo && !data.demo.persona && (
+          <p className="sign-in-tour">
+            Just looking? <Link href="/tour">Take the guided tour</Link>, no
+            account needed.
+          </p>
+        )}
         {accounts.length > 0 && (
           <div className="local-accounts">
             <h2>Local rehearsal accounts</h2>

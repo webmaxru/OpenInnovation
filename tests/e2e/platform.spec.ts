@@ -1,4 +1,7 @@
+import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { SignJWT } from "jose";
 import sharp from "sharp";
@@ -494,7 +497,7 @@ test("responsive public interface, keyboard navigation and event setup UI", asyn
 }, testInfo) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Ideas deserve a fair path to impact." }),
+    page.getByRole("heading", { name: "Hackathons with receipts." }),
   ).toBeVisible();
   await expect(
     page.getByText("Loading your innovation workspace..."),
@@ -510,7 +513,7 @@ test("responsive public interface, keyboard navigation and event setup UI", asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await page.keyboard.press("Escape");
   await page
-    .getByRole("heading", { name: "Ideas deserve a fair path to impact." })
+    .getByRole("heading", { name: "Hackathons with receipts." })
     .click();
   await page.screenshot({
     path: testInfo.outputPath("mobile-home.png"),
@@ -545,4 +548,163 @@ test("responsive public interface, keyboard navigation and event setup UI", asyn
     path: testInfo.outputPath("organizer-workspace.png"),
     fullPage: true,
   });
+});
+
+// Runs the operator CLI against the running server's own store.
+function demoData(action: "add" | "remove") {
+  const backend = process.env.E2E_POSTGRES_URL ? "postgres" : "sqlite";
+  const result = spawnSync(
+    process.execPath,
+    ["--import", "tsx", "test-data/cli.ts", action, `--target=${backend}`],
+    {
+      env: {
+        ...process.env,
+        NODE_ENV: "test",
+        STATE_STORE: backend,
+        POSTGRES_URL: process.env.E2E_POSTGRES_URL ?? "",
+        AZURE_STORAGE_BLOB_ENDPOINT: "",
+        DATA_FILE: join(tmpdir(), `oi-e2e-${process.env.OI_E2E_RUN}.sqlite`),
+      },
+      encoding: "utf8",
+      timeout: 60000,
+    },
+  );
+  expect(result.status, result.stderr).toBe(0);
+}
+test("guided tour is read-only, sealed against real accounts and disappears with the demo data", async ({
+  page,
+  context,
+}) => {
+  // The app initializes its store first, as it would in any deployment.
+  expect((await state(page)).demo).toBeNull();
+  demoData("add");
+  try {
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", {
+        name: "One event, every role",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: "One public page per event",
+      }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Judging", exact: true }).click();
+    await expect(
+      page.getByRole("tab", { name: "Judging", exact: true }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(
+      page.getByRole("heading", {
+        name: "Judges score the frozen version, independently",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: "One public page per event",
+      }),
+    ).toBeHidden();
+    await expect(
+      page.getByRole("heading", { name: "Read the code. Run your own." }),
+    ).toBeVisible();
+    await page
+      .getByRole("link", { name: "Try each role in the read-only demo" })
+      .click();
+    await expect(page).toHaveURL(/\/tour$/);
+    await page
+      .getByRole("button", { name: "View as Mira Vale, participant" })
+      .click();
+    const bar = page.getByRole("region", { name: "Guided tour" });
+    await expect(bar).toContainText("Viewing as Mira Vale");
+    await expect(bar).toContainText("Stop 1 of 4");
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await bar.getByRole("button", { name: "Next stop" }).click();
+    await expect(bar).toContainText("Stop 2 of 4");
+    await expect(page).toHaveURL(
+      /\/events\/oi-fixture-event-repair-bench\/projects\//,
+    );
+    await expect(
+      page.getByRole("heading", { name: "Bench Ticket" }).first(),
+    ).toBeVisible();
+
+    const tour = await state(page);
+    expect(tour.user?.id).toBe("oi-fixture-person-mira");
+    expect(tour.demo?.persona?.steps).toHaveLength(4);
+    const write = await page.request.post("/api/platform", {
+      headers: { Origin: origin },
+      data: {
+        key: randomUUID(),
+        command: {
+          type: "profile.save",
+          name: "Changed by a visitor",
+          skills: "",
+          interests: "",
+          bio: "",
+          directory: false,
+        },
+      },
+    });
+    expect(write.status()).toBe(403);
+    expect((await write.json()).error).toContain("read-only");
+
+    await bar.getByRole("button", { name: "Exit tour" }).click();
+    await expect(page).toHaveURL(`${origin}/`);
+    await expect(bar).toHaveCount(0);
+    expect((await state(page)).user).toBeNull();
+
+    await signIn(page, "Robin Maker");
+    const open = (await state(page)).events.find(
+      (e) => e.id === "oi-fixture-event-repair-bench",
+    );
+    expect(open?.title).toMatch(/^Demo: /);
+    await page.goto("/events/oi-fixture-event-repair-bench");
+    await expect(
+      page.getByRole("link", { name: "See it from the inside", exact: true }),
+    ).toBeVisible();
+    const sealed = await page.request.post("/api/platform", {
+      headers: { Origin: origin },
+      data: {
+        key: randomUUID(),
+        command: {
+          type: "registration.save",
+          eventId: "oi-fixture-event-repair-bench",
+          version: 0,
+          modes: ["participant"],
+          invitations: true,
+          venue: "Online",
+          answers: {},
+          confirm: true,
+          consent: true,
+          policyVersion: open?.version,
+        },
+      },
+    });
+    expect(sealed.status()).toBe(403);
+    expect((await sealed.json()).error).toContain("Demo events are read-only");
+
+    await context.clearCookies();
+    const started = await page.request.post("/api/auth/demo", {
+      headers: { Origin: origin },
+      data: { userId: "oi-fixture-person-judge" },
+    });
+    expect(started.ok()).toBeTruthy();
+    expect((await state(page)).user?.id).toBe("oi-fixture-person-judge");
+    const admin = await page.request.post("/api/auth/demo", {
+      headers: { Origin: origin },
+      data: { userId: "local-admin" },
+    });
+    expect(admin.status()).toBe(404);
+  } finally {
+    demoData("remove");
+  }
+  const after = await state(page);
+  expect(after.user).toBeNull();
+  expect(after.demo).toBeNull();
+  await page.goto("/tour");
+  await expect(
+    page.getByRole("heading", { name: "The guided tour is not available" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Take the tour" })).toHaveCount(
+    0,
+  );
 });

@@ -15,7 +15,7 @@ const get = (path, init = {}) =>
 
 const home = await get("/");
 assert.equal(home.status, 200);
-assert.match(await home.text(), /Ideas deserve a fair path to impact/);
+assert.match(await home.text(), /Hackathons with receipts/);
 assert.equal(home.headers.get("x-content-type-options"), "nosniff");
 assert.equal(home.headers.get("x-frame-options"), "DENY");
 assert.ok(

@@ -147,30 +147,23 @@ function ogSvg() {
   const plumbEnd = 440;
   const head = text(
     bold(800),
-    "Ideas deserve",
+    "Hackathons",
     78,
-    { x: 72, y: 322, tracking: -0.03 },
+    { x: 72, y: 360, tracking: -0.03 },
     "#ffffff",
   );
   const head2 = text(
     bold(800),
-    "a fair path",
+    "with receipts.",
     78,
-    { x: 72, y: 404, tracking: -0.03 },
-    "#ffffff",
-  );
-  const head3 = text(
-    bold(800),
-    "to impact.",
-    78,
-    { x: 72, y: 486, tracking: -0.03 },
+    { x: 72, y: 442, tracking: -0.03 },
     "#ffffff",
   );
   const sub = text(
     bold(500),
-    "Run complete innovation events.",
+    "Live work moves. Submissions don\u2019t.",
     27,
-    { x: 74, y: 548 },
+    { x: 74, y: 512 },
     COLOR.mist,
   );
   const live = text(
@@ -243,7 +236,6 @@ function ogSvg() {
       word.svg,
       head.svg,
       head2.svg,
-      head3.svg,
       sub.svg,
       `<rect x="12" y="12" width="1176" height="606" rx="6" fill="none" stroke="${COLOR.glacier}" stroke-opacity=".25"/>`,
     ].join(""),
@@ -340,7 +332,7 @@ await png(
   { fit: "cover" },
 );
 const alt =
-  "OpenInnovation: Ideas deserve a fair path to impact. A fjord cross-section with a plumb line fixing the official submission beneath the moving surface of live work.";
+  "OpenInnovation: Hackathons with receipts. A fjord cross-section with a plumb line fixing the official submission beneath the moving surface of live work.";
 await writeFile(out("src/app/opengraph-image.alt.txt"), alt);
 await writeFile(out("src/app/twitter-image.alt.txt"), alt);
 

@@ -9,6 +9,7 @@ import {
   endSession,
   establishSession,
 } from "@/lib/auth";
+import { rollDemo, tourPersona } from "@/lib/demo";
 import { activeUser, ensure } from "@/lib/domain";
 import { failure, json, limitedJson } from "@/lib/http";
 import { localAccounts } from "@/lib/seed";
@@ -64,6 +65,20 @@ export async function POST(request: Request, context: Context) {
     if (action === "logout") {
       await endSession();
       return json({ message: "Signed out." });
+    }
+    if (action === "demo") {
+      // A short, read-only session as a fictional persona of the installed
+      // demo package. No persona exists when the demo is removed.
+      const { userId } = z
+        .object({ userId: z.string().max(80) })
+        .parse(await limitedJson(request));
+      const state = await rollDemo(store(), await store().read());
+      const { user, persona } = tourPersona(state, userId);
+      await establishSession(user, 2);
+      return json({
+        message: `Viewing as ${persona.name}.`,
+        href: persona.steps[0]?.href ?? "/dashboard",
+      });
     }
     ensure(action === "local" && devAuthEnabled(), "Not found.", 404);
     ensure(

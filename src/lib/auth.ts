@@ -91,15 +91,15 @@ export const cookieOptions = () => ({
   sameSite: "lax" as const,
   path: "/",
 });
-export async function establishSession(user: User) {
+export async function establishSession(user: User, hours = 8) {
   (await cookies()).set(
     cookieName,
     await signToken(
       { sub: user.id, version: user.sessionVersion },
       "session",
-      "8h",
+      `${hours}h`,
     ),
-    { ...cookieOptions(), maxAge: 28800 },
+    { ...cookieOptions(), maxAge: hours * 3600 },
   );
 }
 export async function endSession() {

@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "license": "MIT",
   "private": true,
+  "license": "MIT",
   "engines": {
     "node": ">=24"
   },
@@ -10,9 +11,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "biome check src tests scripts next.config.ts playwright.config.ts",
+    "lint": "biome check src tests scripts test-data next.config.ts playwright.config.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "brand": "node scripts/generate-brand-assets.mjs",
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "demo:add": "tsx test-data/cli.ts add",
+    "demo:remove": "tsx test-data/cli.ts remove",
     "test": "tsx --test tests/*.test.ts",
     "test:postgres": "tsx --test tests/postgres/*.test.ts",
     "test:e2e:postgres": "tsx tests/postgres/e2e.ts",
@@ -34,6 +38,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
+    "@next/env": "16.5.1",
     "@playwright/test": "1.58.2",
     "@types/node": "^22.15.0",
     "@types/pg": "^8.15.5",

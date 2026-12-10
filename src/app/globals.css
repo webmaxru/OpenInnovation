@@ -88,6 +88,7 @@ button:disabled {
 }
 .app-header :focus-visible,
 .landing-hero :focus-visible,
+.open-source :focus-visible,
 .sign-in-panel :focus-visible,
 .app-footer :focus-visible,
 .skip-link:focus-visible {
@@ -697,22 +698,26 @@ td small {
 .hero-copy .actions {
   margin-top: 32px;
 }
-.landing-hero .button {
+.landing-hero .button,
+.open-source .button {
   background: var(--glacier);
   border-color: var(--glacier);
   color: var(--water-950);
 }
-.landing-hero .button:hover:not(:disabled) {
+.landing-hero .button:hover:not(:disabled),
+.open-source .button:hover:not(:disabled) {
   background: var(--glacier-soft);
   border-color: var(--glacier-soft);
   color: var(--water-950);
 }
-.landing-hero .button.secondary {
+.landing-hero .button.secondary,
+.open-source .button.secondary {
   background: transparent;
   border-color: #6d97a3;
   color: #fff;
 }
-.landing-hero .button.secondary:hover:not(:disabled) {
+.landing-hero .button.secondary:hover:not(:disabled),
+.open-source .button.secondary:hover:not(:disabled) {
   background: rgb(255 255 255 / 0.08);
   border-color: #a3c4cc;
   color: #fff;
@@ -826,6 +831,221 @@ td small {
   color: var(--muted);
   font-size: 15px;
   margin: 0;
+}
+
+/* Features: a route of stops beside the chart plate each one shows */
+.landing-layout .features {
+  display: grid;
+  grid-template-columns: minmax(240px, 330px) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+.features-intro h2 {
+  max-width: 15ch;
+  margin-bottom: 18px;
+}
+.feature-route {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 30px 0 0;
+  padding-left: 26px;
+}
+.feature-route::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 22px;
+  bottom: 22px;
+  width: 1px;
+  background: var(--line-strong);
+}
+.feature-route button {
+  position: relative;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #1d3f50;
+  text-align: left;
+}
+.feature-route button::before {
+  content: "";
+  position: absolute;
+  left: -26px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--ground);
+}
+.feature-route button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--glacier);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.feature-route button[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 750;
+}
+.feature-route button[aria-selected="true"]::before {
+  background: var(--water-900);
+  border-color: var(--water-900);
+}
+/* The official submission is the one sounding on the route. */
+.feature-route .record::before {
+  border-color: var(--beacon);
+}
+.feature-route .record[aria-selected="true"]::before {
+  background: var(--beacon);
+  border-color: var(--beacon);
+}
+.features-tour {
+  margin: 26px 0 0;
+  font-family: var(--font-chart);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--muted);
+}
+.feature-panel {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.feature-panel:focus-visible {
+  outline-offset: 6px;
+}
+.feature-panel figure {
+  margin: 0;
+}
+.feature-plate {
+  --tick-length: 14px;
+  padding: 14px;
+}
+.feature-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+.feature-panel figcaption {
+  margin-top: 24px;
+}
+.feature-panel h3 {
+  font-size: clamp(21px, 1.8vw, 24px);
+  letter-spacing: -0.018em;
+  margin-bottom: 8px;
+}
+.feature-panel figcaption p {
+  max-width: 64ch;
+  margin: 0 0 10px;
+  font-size: 17px;
+  color: var(--muted);
+}
+.feature-panel .feature-view {
+  margin: 0;
+  font-family: var(--font-chart);
+  font-style: italic;
+  font-size: 16px;
+}
+
+/* Open source: the deep water returns before the footer */
+.open-source {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: start;
+  padding: clamp(72px, 8vw, 112px) var(--gutter) clamp(64px, 7vw, 96px);
+  background: var(--water-900);
+  color: var(--on-dark);
+}
+.open-source::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 24px;
+  background: var(--wave-fill) repeat-x left bottom / 96px 24px;
+  transform: scaleY(-1);
+  pointer-events: none;
+}
+.open-source h2 {
+  color: #fff;
+  font-size: clamp(32px, 3.8vw, 50px);
+  font-weight: 760;
+  letter-spacing: -0.028em;
+  line-height: 1.05;
+  max-width: 13ch;
+  margin-bottom: 22px;
+}
+.open-source-copy p {
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.65;
+  max-width: 46ch;
+}
+.open-source-copy .actions {
+  margin-top: 30px;
+}
+.open-source-route {
+  margin: 6px 0 0;
+  padding: 0 0 0 40px;
+  list-style: none;
+}
+.open-source-route li {
+  position: relative;
+  padding-bottom: 30px;
+}
+.open-source-route li:last-child {
+  padding-bottom: 0;
+}
+.open-source-route li::before {
+  content: "";
+  position: absolute;
+  left: -33px;
+  top: 22px;
+  bottom: -1px;
+  width: 1px;
+  background: rgb(92 195 192 / 0.35);
+}
+.open-source-route li:last-child::before {
+  display: none;
+}
+.open-source-route li::after {
+  content: "";
+  position: absolute;
+  left: -40px;
+  top: 4px;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--glacier);
+  border-radius: 50%;
+  background: var(--water-900);
+}
+.open-source-route li:last-child::after {
+  background: var(--glacier);
+}
+.open-source-route h3 {
+  color: #fff;
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+.open-source-route p {
+  max-width: 52ch;
+  margin: 0;
+}
+.open-source-route code {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.08);
+  color: #e9f4f3;
+  font-size: 0.92em;
 }
 
 /* Event rows read like a ferry timetable */
@@ -1128,7 +1348,8 @@ button + .field {
 /* Chart plates: corner ticks frame the artefacts that matter.
    The receipt is the official submission, so its ticks are the beacon. */
 .submission-panel,
-.receipt {
+.receipt,
+.feature-plate {
   --tick: var(--water-900);
   --tick-length: 16px;
   padding: 32px;
@@ -1399,6 +1620,256 @@ button + .field {
 .local-accounts .button {
   margin: 0 8px 10px 0;
 }
+.sign-in-tour {
+  margin-top: 22px;
+  font-family: var(--font-chart);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+/* Demonstration package: a dashed mark, like a projected route on a chart */
+.badge.demo {
+  background: transparent;
+  color: #2c4a56;
+  border: 1px dashed var(--field-border);
+  padding: 2px 8px;
+}
+.badge + .badge.demo {
+  margin-left: 6px;
+}
+.hero-tour {
+  margin: 20px 0 0;
+  font-family: var(--font-chart);
+  font-style: italic;
+}
+.hero-copy .hero-tour {
+  font-size: 18px;
+}
+.hero-tour a {
+  color: var(--glacier-soft);
+  text-decoration-color: rgb(134 216 213 / 0.5);
+}
+.hero-tour a:hover {
+  color: #fff;
+}
+.section-lead {
+  max-width: 62ch;
+  margin: 0 0 12px;
+  font-size: 17px;
+  color: var(--muted);
+}
+.tour-caution {
+  margin: 16px 0 0;
+  font-family: var(--font-chart);
+  font-style: italic;
+  color: var(--muted);
+}
+.tour-persona {
+  align-items: center;
+}
+.tour-persona > div {
+  flex: 1;
+  min-width: 0;
+}
+.tour-persona h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.tour-persona p {
+  margin: 0;
+  max-width: 64ch;
+  color: var(--muted);
+}
+.tour-persona .tour-role {
+  margin: 2px 0 6px;
+  font-family: var(--font-chart);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink);
+}
+.tour-persona > .button,
+.tour-persona > .badge {
+  flex-shrink: 0;
+}
+.tour-events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tour-events li {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Tour bar: chrome on water under the header, with the route of stops */
+.tour-bar {
+  position: relative;
+  padding: 14px max(20px, 4vw) 18px;
+  background: var(--water-800);
+  border-top: 1px solid rgb(92 195 192 / 0.22);
+  color: var(--on-dark);
+  font-size: 14px;
+}
+.app-header:has(+ .tour-bar)::after {
+  display: none;
+}
+.tour-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 8px;
+  background: var(--wave-hair) repeat-x left top / 48px 8px;
+  pointer-events: none;
+}
+.tour-bar:has(+ .landing-layout)::after {
+  display: none;
+}
+.tour-bar :focus-visible {
+  outline-color: var(--glacier);
+}
+.tour-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+.tour-status p {
+  margin: 0;
+}
+.tour-status strong {
+  color: #fff;
+}
+.tour-status-sep {
+  margin: 0 10px;
+  color: #5a8794;
+}
+.tour-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+.tour-bar a:not(.button),
+.tour-bar .text-button {
+  color: #bcd3d8;
+  text-decoration-color: rgb(188 211 216 / 0.45);
+}
+.tour-bar a:not(.button):hover,
+.tour-bar .text-button:hover {
+  color: #fff;
+}
+.tour-bar .button:not(.secondary) {
+  background: var(--glacier);
+  border-color: var(--glacier);
+  color: var(--water-950);
+}
+.tour-bar .button:hover:not(:disabled, .secondary) {
+  background: var(--glacier-soft);
+  border-color: var(--glacier-soft);
+  color: var(--water-950);
+}
+.tour-bar .button.secondary {
+  background: transparent;
+  border-color: #5a8794;
+  color: #e3f0f1;
+}
+.tour-bar .button.secondary:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+.tour-route {
+  display: flex;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tour-route li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.tour-route li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 11px;
+  right: 0;
+  height: 1px;
+  background: #5a8794;
+}
+.tour-route a {
+  position: relative;
+  display: block;
+  min-height: 44px;
+  padding: 20px 14px 4px 0;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.tour-bar .tour-route a:not(.button) {
+  color: var(--on-dark-soft);
+}
+.tour-route a::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid #6d97a3;
+  border-radius: 50%;
+  background: var(--water-800);
+}
+.tour-bar .tour-route a:hover {
+  color: #fff;
+}
+.tour-route a:hover::before {
+  border-color: var(--glacier);
+}
+.tour-bar .tour-route a.here {
+  color: #fff;
+  font-weight: 650;
+}
+.tour-route a.here::before {
+  background: var(--glacier);
+  border-color: var(--glacier);
+}
+.tour-note {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 32px;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(159 188 195 / 0.2);
+}
+.tour-note h2 {
+  margin: 0 0 4px;
+  color: #fff;
+  font-size: 18px;
+  letter-spacing: -0.015em;
+}
+.tour-count {
+  margin-right: 4px;
+  font-family: var(--font-chart);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--glacier-soft);
+  letter-spacing: 0;
+}
+.tour-note p {
+  margin: 0;
+  max-width: 78ch;
+  font-size: 15px;
+}
+.tour-steps {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+}
 
 @media (max-width: 1050px) {
   .global-nav {
@@ -1415,6 +1886,10 @@ button + .field {
   }
   .landing-hero {
     gap: 28px;
+  }
+  .landing-layout .features {
+    grid-template-columns: minmax(210px, 250px) minmax(0, 1fr);
+    gap: 36px;
   }
   .event-overview,
   .review-layout,
@@ -1451,6 +1926,46 @@ button + .field {
   }
   .app-layout {
     display: block;
+  }
+  .tour-bar {
+    padding: 12px 20px 14px;
+  }
+  .tour-status-sep,
+  .tour-status-sep + span {
+    display: none;
+  }
+  .tour-route a {
+    padding-right: 0;
+  }
+  .tour-route li:last-child {
+    flex: 0 0 44px;
+  }
+  .tour-stop-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .tour-note {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 0;
+  }
+  .tour-steps .button {
+    flex: 1;
+  }
+  .tour-persona {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .tour-persona > div {
+    flex-basis: calc(100% - 68px);
+  }
+  .tour-persona > .button,
+  .tour-persona > .badge {
+    margin-left: 68px;
   }
   .event-sidebar {
     border-right: 0;
@@ -1531,6 +2046,67 @@ button + .field {
   }
   .landing-layout .section {
     padding: 44px 20px 64px;
+  }
+  /* Features stack: heading, a scrolling strip of stops, the plate, then the tour note. */
+  .landing-layout .features {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .features-intro {
+    display: contents;
+  }
+  .feature-route {
+    flex-direction: row;
+    gap: 18px;
+    overflow-x: auto;
+    margin: 8px -4px 20px;
+    padding: 0 4px;
+  }
+  .feature-route::after {
+    content: "";
+    position: sticky;
+    right: -4px;
+    flex: 0 0 32px;
+    margin-left: -14px;
+    background: linear-gradient(to left, var(--ground) 20%, transparent);
+    pointer-events: none;
+  }
+  .feature-route::before,
+  .feature-route button::before {
+    display: none;
+  }
+  .feature-route button {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 10px 0 8px;
+    font-size: 14px;
+    border-bottom: 2px solid transparent;
+  }
+  .feature-route button[aria-selected="true"] {
+    border-bottom-color: var(--water-900);
+  }
+  .feature-route .record[aria-selected="true"] {
+    border-bottom-color: var(--beacon);
+  }
+  .feature-panel {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .feature-plate {
+    --tick-length: 12px;
+    padding: 8px;
+  }
+  .feature-panel figcaption {
+    margin-top: 18px;
+  }
+  .features-tour {
+    order: 1;
+    margin-top: 20px;
+  }
+  .open-source {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+    padding: 72px 20px 56px;
   }
   .page-heading,
   .section-heading {
