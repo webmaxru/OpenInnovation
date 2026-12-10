@@ -2,14 +2,15 @@
 
 OpenInnovation is a self-hosted web app for running small hackathons and innovation challenges, from registration through judging and awards. A team can keep editing its project after the deadline: judges review the numbered snapshot the team submitted, not the changing workspace.
 
-## What you can do
+## Guides by role
 
-| Who | Features |
+| Guide | What you'll do |
 | --- | --- |
-| Organizers | Set challenges, registration and submission windows, team limits and judging criteria. Approve registrations, manage waitlists, schedule sessions and export event data to CSV. |
-| Participants | Share ideas, form teams by invitation or request, work on a private draft and publish a project page. Submit a snapshot with supporting media and get a receipt. |
-| Judges and publishers | Review assigned submissions, declare conflicts and score against a weighted rubric. A chair proposes awards; a separate publisher approves the results before release. |
-| Event community | Find collaborators in an opt-in directory, bookmark projects, comment, RSVP to sessions, download calendar entries and respond to identified surveys. |
+| [Event organizer](docs/event-organizer.md) | Configure and publish the event, manage registration, and appoint judges. |
+| [Participant](docs/participant.md) | Register, join or start a team, and get a receipt for your official submission. |
+| [Judge](docs/judge.md) | Review an assigned snapshot, declare a conflict if needed, and finalize your scores. |
+| [Chair](docs/chair.md) | Assign judges, resolve gaps in review coverage, and recommend awards. |
+| [Publisher](docs/publisher.md) | Independently approve the chair's proposal and release the results after the embargo. |
 
 ## Try it locally
 
