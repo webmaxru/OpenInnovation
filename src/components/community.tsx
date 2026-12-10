@@ -317,7 +317,7 @@ function People({ event }: { event: Event }) {
   );
 }
 function Schedule({ event }: { event: Event }) {
-  const { data, run } = usePlatform();
+  const { data } = usePlatform();
   const [query, setQuery] = useState("");
   const [mine, setMine] = useState(false);
   const admin =

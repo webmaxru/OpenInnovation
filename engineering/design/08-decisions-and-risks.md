@@ -4,9 +4,9 @@ The decisions below are recommendations for planning. They are not evidence of u
 
 ## Confirmed task scope
 
-- Product name and private repository: **OpenInnovation** under **webmaxru**.
+- Product name: **OpenInnovation**.
 - First stage: detailed feature and solution planning, not implementation.
-- Research source: participant-accessible Innovation Studio pages through Computer Use.
+- Research scope: participant-facing workflows and help; see the [evidence register](00-research-evidence.md).
 - Admin and judge experiences must be inferred and clearly labelled.
 - No migration of source participant/project data and no source branding/assets are included.
 
@@ -104,6 +104,4 @@ Do not scrape or copy production event content to compensate for missing role ac
 
 ## Stage-one completion boundary
 
-This planning stage is complete when the original specification is persisted in the requested private repository, the documents link coherently, and evidence/inference limits are explicit.
-
-The initial technical foundation is implemented, but the operational pilot remains a separate stage: approve the launch-impact decisions, create prototypes/spikes, then build R1 in dependency order. The repository does not yet contain event workflows, configured identity, tested integrations, provisioned production infrastructure, or verified source-platform parity.
+The first stage delivered linked specifications, separated observations from proposals and identified the launch decisions needed before building R1. That was a planning milestone, not an operational release. For subsequent delivery, see the [implementation review](implementation-review.md).

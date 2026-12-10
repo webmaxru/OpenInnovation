@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An introduction to OpenInnovation, its hackathon workflow, and its proposed roadmap.">
+  <title>OpenInnovation | The hackathon, connected</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.45;
+    }
+    a { color: var(--cp-accent); text-underline-offset: .2em; }
+    button { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 4px; }
+    .deck { max-width: 1800px; margin: auto; }
+    .slide {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(24px, 4vw, 64px) clamp(24px, 6vw, 96px);
+      border-bottom: 1px solid var(--cp-border);
+      scroll-margin-top: 0;
+      overflow-wrap: anywhere;
+    }
+    .slide:nth-of-type(even) { background: var(--cp-bg-elevated); }
+    .topline, .slide-footer, .nav, .brand { display: flex; align-items: center; }
+    .topline, .slide-footer { justify-content: space-between; gap: 20px; }
+    .topline { color: var(--cp-text-muted); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .brand { gap: 10px; color: var(--cp-text); letter-spacing: -.03em; text-transform: none; font-size: 1.05rem; }
+    .brand-mark { width: 30px; height: 30px; }
+    .slide-body { width: 100%; padding: 48px 0; }
+    .eyebrow { color: var(--cp-accent); font-size: .8rem; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; margin: 0 0 18px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2 { max-width: 17ch; font-weight: 750; line-height: 1.02; letter-spacing: -.045em; }
+    h1 { font-size: clamp(3.2rem, 7.8vw, 8rem); margin-bottom: 26px; }
+    h2 { font-size: clamp(2.6rem, 5vw, 5.2rem); margin-bottom: 24px; }
+    h3 { font-size: clamp(1.05rem, 1.5vw, 1.4rem); line-height: 1.2; margin-bottom: 12px; }
+    .lead { max-width: 62ch; font-size: clamp(1.1rem, 1.8vw, 1.55rem); color: var(--cp-text-muted); line-height: 1.5; }
+    .small { color: var(--cp-text-muted); font-size: .88rem; line-height: 1.5; }
+    .slide-footer { color: var(--cp-text-muted); font-size: .75rem; letter-spacing: .03em; padding-right: 240px; }
+    .hero-grid, .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 80px); align-items: center; }
+    .hero-art { min-height: 360px; position: relative; display: grid; place-items: center; }
+    .orbit { position: absolute; width: min(100%, 480px); aspect-ratio: 1; border: 1px solid var(--cp-border-strong); border-radius: 50%; }
+    .orbit:nth-child(2) { width: min(75%, 360px); }
+    .orbit:nth-child(3) { width: min(50%, 240px); }
+    .hero-art::before, .hero-art::after { content: ""; position: absolute; background: var(--cp-border); }
+    .hero-art::before { width: 100%; height: 1px; }
+    .hero-art::after { width: 1px; height: 100%; }
+    .beacon { width: 20px; height: 20px; border-radius: 50%; background: var(--cp-accent); z-index: 1; box-shadow: 0 0 0 12px var(--cp-accent-soft); }
+    .hero-note { position: absolute; bottom: 8%; right: 0; color: var(--cp-text-muted); font-size: .8rem; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+    .card { border: 1px solid var(--cp-border); background: var(--cp-surface); border-radius: 16px; padding: clamp(20px, 2vw, 32px); }
+    .card p:last-child { margin-bottom: 0; }
+    .card p { color: var(--cp-text-muted); }
+    .card .number { display: block; color: var(--cp-accent); font-family: Consolas, "Courier New", Courier, monospace; font-size: .8rem; margin-bottom: 24px; }
+    .card .tag { display: inline-block; margin-bottom: 18px; color: var(--cp-accent); font-weight: 700; font-size: .75rem; letter-spacing: .09em; text-transform: uppercase; }
+    .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; margin: 44px 0 28px; background: var(--cp-border); border: 1px solid var(--cp-border); border-radius: 16px; overflow: hidden; }
+    .flow-step { background: var(--cp-surface); padding: 24px; min-height: 180px; }
+    .flow-step strong { display: block; margin: 18px 0 8px; font-size: 1.12rem; }
+    .flow-step span { color: var(--cp-accent); font: 700 .8rem Consolas, "Courier New", Courier, monospace; }
+    .flow-step p { color: var(--cp-text-muted); font-size: .9rem; margin: 0; }
+    .statement { padding-top: 20px; border-top: 1px solid var(--cp-border-strong); max-width: 46rem; font-size: clamp(1.4rem, 2.4vw, 2.2rem); font-weight: 650; letter-spacing: -.02em; }
+    .visual { border: 1px solid var(--cp-border); border-radius: 16px; background: var(--cp-surface); padding: clamp(24px, 3vw, 48px); }
+    .visual-heading { display: flex; justify-content: space-between; gap: 16px; color: var(--cp-text-muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 24px; }
+    .record { padding: 22px 0; border-top: 1px solid var(--cp-border); }
+    .record strong { display: block; font-size: 1.2rem; margin-bottom: 4px; }
+    .record span { color: var(--cp-text-muted); }
+    .record.accent strong { color: var(--cp-accent); }
+    .pill { display: inline-block; border: 1px solid var(--cp-border-strong); border-radius: 99px; padding: 5px 10px; font-size: .75rem; font-weight: 700; letter-spacing: .03em; }
+    .pill.roadmap { color: var(--cp-accent); border-color: var(--cp-accent); }
+    .list { margin: 24px 0 0; padding: 0; list-style: none; }
+    .list li { padding: 14px 0; border-bottom: 1px solid var(--cp-border); }
+    .list strong { display: block; margin-bottom: 3px; }
+    .list span { color: var(--cp-text-muted); }
+    .nav { position: fixed; bottom: 20px; right: 24px; gap: 8px; padding: 8px; background: var(--cp-panel-strong); border: 1px solid var(--cp-border); border-radius: .625rem; z-index: 2; }
+    .nav button { border: 1px solid var(--cp-border); background: var(--cp-surface); color: var(--cp-text); border-radius: .625rem; padding: 8px 13px; cursor: pointer; }
+    .nav button:hover { border-color: var(--cp-accent); }
+    .nav button:disabled { opacity: .45; cursor: default; }
+    .nav output { min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; font-size: .85rem; }
+    .nav-hint { color: var(--cp-text-muted); font-size: .75rem; padding: 0 5px; }
+    @media (max-width: 800px) {
+      .hero-grid, .split { grid-template-columns: 1fr; }
+      .hero-art { min-height: 220px; }
+      .grid { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-step { min-height: 0; }
+      .flow-step strong { margin-top: 8px; }
+      .slide { min-height: 100svh; }
+      .nav-hint { display: none; }
+      .slide-footer { padding-right: 0; padding-bottom: 48px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      @page { size: landscape; margin: 0; }
+      html { scroll-behavior: auto; }
+      .slide { min-height: 100vh; break-after: page; padding: 35px 48px; }
+      .slide:last-child { break-after: auto; }
+      .slide-body { padding: 20px 0; }
+      .nav { display: none; }
+      .slide-footer { padding-right: 0; padding-bottom: 0; }
+      .hero-art { min-height: 250px; }
+      h1 { font-size: 65px; }
+      h2 { font-size: 45px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck">
+    <section class="slide" id="slide-1" aria-labelledby="title-1">
+      <header class="topline">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 7c2 12 7 19 13 19S27 19 29 7" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="21" r="2.5" fill="var(--cp-accent)"/></svg>
+          OpenInnovation
+        </div>
+        <span>Company introduction</span>
+      </header>
+      <div class="slide-body hero-grid">
+        <div>
+          <p class="eyebrow">From idea to impact</p>
+          <h1 id="title-1">The hackathon, connected.</h1>
+          <p class="lead">One platform for the people, projects and decisions that bring an internal innovation event to life.</p>
+          <p class="small">A conversation about your next internal hackathon.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="orbit"></div><div class="orbit"></div><span class="beacon"></span><span class="hero-note">One shared point of reference</span></div>
+      </div>
+      <footer class="slide-footer"><span>Open source. Human decisions. Clear records.</span><span>01 / 11</span></footer>
+    </section>
+
+    <section class="slide" id="slide-2" aria-labelledby="title-2">
+      <header class="topline"><span>01 / The opportunity</span><span>Why it matters</span></header>
+      <div class="slide-body">
+        <p class="eyebrow">A better event experience</p>
+        <h2 id="title-2">Bring the whole event together.</h2>
+        <p class="lead">Move from a patchwork of forms, spreadsheets and chat threads to a shared event journey, with the right view for each role.</p>
+        <div class="grid">
+          <article class="card"><span class="number">01 / ORGANIZERS</span><h3>Run with clarity</h3><p>Configure the event, manage registration, coordinate judging and release results.</p></article>
+          <article class="card"><span class="number">02 / PARTICIPANTS</span><h3>Focus on building</h3><p>Find the brief, form a team, develop a project and submit it with a receipt.</p></article>
+          <article class="card"><span class="number">03 / JUDGES</span><h3>Decide with confidence</h3><p>Review assigned entries against a consistent rubric and a fixed official version.</p></article>
+        </div>
+      </div>
+      <footer class="slide-footer"><span>Designed for a supervised internal pilot</span><span>02 / 11</span></footer>
+    </section>
+
+    <section class="slide" id="slide-3" aria-labelledby="title-3">
+      <header class="topline"><span>02 / The flow</span><span>End to end</span></header>
+      <div class="slide-body">
+        <p class="eyebrow">One event, five moments</p>
+        <h2 id="title-3">From kickoff to recognition.</h2>
+        <div class="flow">
+          <div class="flow-step"><span>01</span><strong>Set the stage</strong><p>Define challenges, windows and rubric.</p></div>
+          <div class="flow-step"><span>02</span><strong>Join &amp; connect</strong><p>Register and form teams by consent.</p></div>
+          <div class="flow-step"><span>03</span><strong>Build &amp; submit</strong><p>Work privately; submit an official snapshot.</p></div>
+          <div class="flow-step"><span>04</span><strong>Review fairly</strong><p>Assigned judges score the frozen entry.</p></div>
+          <div class="flow-step"><span>05</span><strong>Recognize</strong><p>Approve awards independently and publish.</p></div>
+        </div>
+        <p class="small">Capabilities are available today; the organizer sets the event's policies and operating windows.</p>
+      </div>
+      <footer class="slide-footer"><span>Configure → participate → decide</span><span>03 / 11</span></footer>
+    </section>
+
+    <section class="slide" id="slide-4" aria-labelledby="title-4">
+      <header class="topline"><span>03 / Organize</span><span><span class="pill">Available today</span></span></header>
+      <div class="slide-body split">
+        <div><p class="eyebrow">For the event team</p><h2 id="title-4">Set the rules. Keep the overview.</h2><p class="lead">Shape the experience before the first participant arrives, then manage the event as it unfolds.</p></div>
+        <div class="visual"><div class="visual-heading"><span>Organizer toolkit</span><span>Event operations</span></div>
+          <div class="record"><strong>Event setup</strong><span>Challenges, questions, deadlines, eligibility and rubric.</span></div>
+          <div class="record"><strong>Registration &amp; capacity</strong><span>Approvals, waitlists and roster export.</span></div>
+          <div class="record"><strong>Competition management</strong><span>Assign judges, track coverage and prepare awards.</span></div>
+        </div>
+      </div>
+      <footer class="slide-footer"><span>Scoped roles and auditable actions</span><span>04 / 11</span></footer>
+    </section>
+
+    <section class="slide" id="slide-5" aria-labelledby="title-5">
+      <header class="topline"><span>04 / Participate</span><span><span class="pill">Available today</span></span></header>
+      <div class="slide-body">
+        <p class="eyebrow">For participants</p><h2 id="title-5">Make it easy to take part.</h2>
+        <div class="grid">
+          <article class="card"><span class="number">DISCOVER</span><h3>Start with the brief</h3><p>See event details, challenges, schedules and deadlines; register for a place.</p></article>
+          <article class="card"><span class="number">CONNECT</span><h3>Build the team</h3><p>Create a project and invite colleagues. Membership requires consent.</p></article>
+          <article class="card"><span class="number">CREATE</span><h3>Develop the idea</h3><p>Work in a private project workspace, add project information and see submission readiness.</p></article>
+        </div>
+        <p class="small" style="margin-top:24px">Also available: ideas, opt-in people directory, agenda and session RSVPs, in-app notifications and identified surveys.</p>
+      </div>
+      <footer class="slide-footer"><span>Private workspaces, intentional collaboration</span><span>05 / 11</span></footer>
+    </section>
+
+    <section class="slide" id="slide-6" aria-labelledby="title-6">
+      <header class="topline"><span>05 / Submit</span><span><span class="pill">Available today</span></span></header>
+      <div class="slide-body split">
+        <div><p class="eyebrow">A clear point of record</p><h2 id="title-6">Live work is not the judged entry.</h2><p class="lead">Teams can keep working without silently changing the evidence judges evaluate.</p><p class="statement">An official submission freezes a numbered version and returns a receipt.</p></div>
+        <div class="visual"><div class="visual-heading"><span>Project record</span><span>Illustrative</span></div>
+          <div class="record"><strong>Live workspace</strong><span>Ongoing team edits and project development</span></div>
+          <div class="record accent"><strong>Official submission · v1</strong><span>Frozen content, team, media and evidence hash</span></div>
+          <div class="record"><strong>Receipt</strong><span>Version and acceptance details for the team</span></div>
+        </div>
+      </div>
+      <footer class="slide-footer"><span>Resubmission creates another version when permitted</span><span>06 / 11</span></footer>
+    </section>
+
+    <section class="slide" id="slide-7" aria-labelledby="title-7">
+      <header class="topline"><span>06 / Judge &amp; recognize</span><span><span class="pill">Available today</span></span></header>
+      <div class="slide-body">
+        <p class="eyebrow">Human judgment, accountable decisions</p><h2 id="title-7">A fairer path to results.</h2>
+        <div class="grid">
+          <article class="card"><span class="number">01 / ASSIGN</span><h3>The right reviewers</h3><p>Judges review assigned entries; conflicts and self-review are restricted.</p></article>
+          <article class="card"><span class="number">02 / REVIEW</span><h3>A consistent rubric</h3><p>Weighted criteria, independent reviews and quorum help structure decisions.</p></article>
+          <article class="card"><span class="number">03 / PUBLISH</span><h3>Independent approval</h3><p>Proposed awards require a separate approval before explicit publication.</p></article>
+        </div>
+        <p class="small" style="margin-top:24px">Humans make the decisions. Private review scores are not published with awards.</p>
+      </div>
+      <footer class="slide-footer"><span>Evidence-bound approval, not automatic winner selection</span><span>07 / 11</span></footer>
+    </section>
+
+    <section class="slide" id="slide-8" aria-labelledby="title-8">
+      <header class="topline"><span>07 / Deployment &amp; trust</span><span><span class="pill">Available today</span></span></header>
+      <div class="slide-body split">
+        <div><p class="eyebrow">Built for an organization</p><h2 id="title-8">Your event. Your environment.</h2><p class="lead">OpenInnovation is open source and can be deployed to your own Azure subscription, using your organization's Microsoft Entra ID.</p></div>
+        <div class="visual"><div class="visual-heading"><span>Current foundations</span><span>Self-hosted</span></div>
+          <div class="record"><strong>Managed sign-in</strong><span>Microsoft Entra ID with scoped application roles.</span></div>
+          <div class="record"><strong>Private storage</strong><span>Versioned Azure storage and managed identity.</span></div>
+          <div class="record"><strong>Operational visibility</strong><span>Audit records and error correlation IDs; retained alerting is still on the roadmap.</span></div>
+        </div>
+      </div>
+      <footer class="slide-footer"><span>MIT licensed · deployment and governance are organization-specific</span><span>08 / 11</span></footer>
+    </section>
+
+    <section class="slide" id="slide-9" aria-labelledby="title-9">
+      <header class="topline"><span>08 / Pilot boundaries</span><span>Before real participant data</span></header>
+      <div class="slide-body">
+        <p class="eyebrow">An honest starting point</p><h2 id="title-9">Start small. Rehearse well.</h2>
+        <p class="lead">The current platform is intended for a supervised small event, not an unqualified enterprise-scale guarantee.</p>
+        <div class="grid">
+          <article class="card"><span class="number">01 / AGREE</span><h3>Policies &amp; access</h3><p>Approve privacy, retention, support, consent, tenant access and privileged roles.</p></article>
+          <article class="card"><span class="number">02 / REHEARSE</span><h3>The full event</h3><p>Use synthetic data to exercise registration through results, including deadline-day support and recovery.</p></article>
+          <article class="card"><span class="number">03 / MEASURE</span><h3>Operational capacity</h3><p>Load-test a representative submission burst; establish monitoring, backups and named owners.</p></article>
+        </div>
+        <p class="small" style="margin-top:24px">Current limits include in-app notifications only, identified surveys, no post-publication result correction workflow and no malware scanning.</p>
+      </div>
+      <footer class="slide-footer"><span>Pilot readiness depends on completing these gates</span><span>09 / 11</span></footer>
+    </section>
+
+    <section class="slide" id="slide-10" aria-labelledby="title-10">
+      <header class="topline"><span>09 / Roadmap</span><span><span class="pill roadmap">Proposed · not delivered</span></span></header>
+      <div class="slide-body">
+        <p class="eyebrow">Where the platform can go</p><h2 id="title-10">Grow with evidence, not promises.</h2>
+        <p class="lead">Potential investment areas after the pilot. Priorities and timing need validation with the company; these are not commitments.</p>
+        <div class="grid">
+          <article class="card"><span class="tag">Operational foundation</span><h3>Reliable at greater scale</h3><p>Retained monitoring and alerts, privacy and erasure tooling, durable background processing and a normalized data model.</p></article>
+          <article class="card"><span class="tag">Event experience</span><h3>More flexible programs</h3><p>Result corrections, multiple judging rounds, anonymous surveys and improved accessible media workflows.</p></article>
+          <article class="card"><span class="tag">Connected workplace</span><h3>Meet teams where they work</h3><p>External notifications, calendar and Teams integrations; optional AI assistance only after core workflows are stable.</p></article>
+        </div>
+      </div>
+      <footer class="slide-footer"><span>No dates or delivery commitments have been established</span><span>10 / 11</span></footer>
+    </section>
+
+    <section class="slide" id="slide-11" aria-labelledby="title-11">
+      <header class="topline"><span>10 / Next step</span><span>Let's shape the pilot</span></header>
+      <div class="slide-body split">
+        <div><p class="eyebrow">A practical next conversation</p><h2 id="title-11">Let's design your first event.</h2><p class="lead">Start with the outcome you want, then agree on a pilot that can be run and supported with confidence.</p></div>
+        <div>
+          <ul class="list">
+            <li><strong>Define the event</strong><span>Audience, size, timing, challenges and success measures.</span></li>
+            <li><strong>Agree the operating model</strong><span>Identity, hosting, privacy, ownership, judging and support.</span></li>
+            <li><strong>Rehearse together</strong><span>Walk the organizer, participant and judge journeys with synthetic data.</span></li>
+          </ul>
+          <p class="small" style="margin-top:24px"><a href="https://openinnovation.salnikov.no">Explore the hosted pilot</a> · <a href="https://github.com/webmaxru/OpenInnovation">View the source and documentation</a></p>
+        </div>
+      </div>
+      <footer class="slide-footer"><span>OpenInnovation · company introduction</span><span>11 / 11</span></footer>
+    </section>
+  </main>
+  <nav class="nav" aria-label="Presentation navigation">
+    <span class="nav-hint">Use arrow keys</span>
+    <button id="previous" type="button" aria-label="Previous slide">←</button>
+    <output id="position" aria-live="polite">1 / 11</output>
+    <button id="next" type="button" aria-label="Next slide">→</button>
+  </nav>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll(".slide")];
+      const previous = document.getElementById("previous");
+      const next = document.getElementById("next");
+      const position = document.getElementById("position");
+      let current = 0;
+      function update(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        position.textContent = `${current + 1} / ${slides.length}`;
+        previous.disabled = current === 0;
+        next.disabled = current === slides.length - 1;
+      }
+      function go(index) {
+        update(index);
+        slides[current].scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      }
+      previous.addEventListener("click", () => go(current - 1));
+      next.addEventListener("click", () => go(current + 1));
+      document.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest("a, input, textarea, select, [contenteditable=true]")) return;
+        if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); go(current + 1); }
+        if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); go(current - 1); }
+        if (event.key === "Home") { event.preventDefault(); go(0); }
+        if (event.key === "End") { event.preventDefault(); go(slides.length - 1); }
+      });
+      let scrollTimer;
+      window.addEventListener("scroll", () => {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          let closest = 0;
+          slides.forEach((slide, index) => {
+            if (Math.abs(slide.getBoundingClientRect().top) < Math.abs(slides[closest].getBoundingClientRect().top)) closest = index;
+          });
+          update(closest);
+        }, 120);
+      }, { passive: true });
+      const hashIndex = slides.findIndex((slide) => `#${slide.id}` === window.location.hash);
+      update(hashIndex < 0 ? 0 : hashIndex);
+    })();
+  </script>
+</body>
+</html>

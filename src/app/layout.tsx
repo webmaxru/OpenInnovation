@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 import "./globals.css";
 import {
   SHARE_DESCRIPTION,
   SHARE_TITLE,
   SITE_DESCRIPTION,
   SITE_NAME,
-  SITE_URL,
 } from "@/lib/site";
 
 const grotesk = localFont({
@@ -24,25 +24,30 @@ const spectral = localFont({
   display: "swap",
 });
 
-// The homepage <title> is asserted by the publish smoke test; keep it exact.
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: SITE_NAME,
-  description: SITE_DESCRIPTION,
-  applicationName: SITE_NAME,
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    title: SHARE_TITLE,
-    description: SHARE_DESCRIPTION,
-    url: "/",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: SHARE_TITLE,
-    description: SHARE_DESCRIPTION,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // The same container image can serve different origins without rebuilding.
+  await connection();
+  return {
+    metadataBase: new URL(
+      process.env.SITE_URL ?? process.env.APP_ORIGIN ?? "http://localhost:3000",
+    ),
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    applicationName: SITE_NAME,
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      title: SHARE_TITLE,
+      description: SHARE_DESCRIPTION,
+      url: "/",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: SHARE_TITLE,
+      description: SHARE_DESCRIPTION,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0a2230",
@@ -59,19 +64,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${grotesk.variable} ${spectral.variable}`}
     >
-      <body>
-        {/*
-          Design contract. THESIS: a fjord chart, where the live workspace is
-          the moving surface and the official submission is the fixed sounding
-          judges rely on. OWN-WORLD: nautical-chart and coastal-route grammar:
-          isobath contours, harbour markers, ferry-timetable rows, plate frames.
-          STORY: a team drifts on live water, then drops one plumb line to
-          depth. FIRST VIEWPORT: deep-fjord hero with the U-valley chart and
-          one red sounding. FORM: static SSR markup plus CSS; survives the
-          production build with no client-only art.
-        */}
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

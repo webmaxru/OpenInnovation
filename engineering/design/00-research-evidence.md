@@ -2,10 +2,8 @@
 
 ## Method and limitations
 
-- **Inspection date:** 2026-12-08.
-- **Access:** an existing signed-in participant account, including ownership of existing projects.
-- **Method:** desktop Computer Use, accessibility-tree inspection, and two visual checks where the tree did not provide the needed view.
-- **Reference:** https://innovation-studio.microsoft.com/
+- **Scope:** participant-facing workflows visible after an event closed. These observations informed the design; they are not acceptance tests of OpenInnovation.
+- **Method:** read-only navigation and visual and accessibility-tree inspection. Organizer and judge workflows were outside the available scope.
 
 The inspected event was already closed to project changes. Its awards and post-event survey were available. This made final-state behavior directly observable but prevented exercising creation, editing, registration updates, recruitment, and submission. A global profile editor could be opened and was cancelled without changes.
 
@@ -44,7 +42,7 @@ The evidence below is deliberately abstracted. Route patterns use placeholders a
 | E23 | Awards, `/events/{event}/awards/projects` | **O:** hierarchical challenge/venue award categories, placement labels, winning-project cards and downloadable-results link. | Award selection, approval, embargo and publication mechanics are **U**. |
 | E24 | Post-event survey | **O:** dedicated form, identification/privacy notice, required multi-select question, missing-answer message and disabled submit. Opened without answering. | Branching, later questions, anonymization implementation and submission behavior not tested. |
 | E25 | Web assistant, `/events/{event}/ask` | **O:** conversation rail, Chat/Workspace tabs, layout controls, help, minimize and side-panel actions. Main content remained a loading skeleton during inspection. | No prompt sent; answer quality, tools and successful loading not verified. No deliberate new-conversation action. |
-| E26 | Assistant guide, `/docs/izzy` and selected linked guides | **D:** conversational discovery, profile/registration assistance, proposals into private drafts, explicit save/submit, sources, team actions, and event-dependent permissions. Overview, profile/registration, project-lifecycle and collaboration articles read. | This is product documentation, not executed capability evidence. Other linked help sections were inventoried, not all read end to end. |
+| E26 | Assistant guide and selected linked guides | **D:** conversational discovery, profile/registration assistance, proposals into private drafts, explicit save/submit, sources, team actions, and event-dependent permissions. Overview, profile/registration, project-lifecycle and collaboration articles read. | This is product documentation, not executed capability evidence. Other linked help sections were inventoried, not all read end to end. |
 | E27 | Submission-lifecycle guide | **D:** readiness, official submit/resubmit/unsubmit confirmations; live edits do not update a snapshot; ideas have no judging-submit lifecycle; dates, ownership and settings govern actions. | Actual active-state dialogs inaccessible. |
 | E28 | Collaboration guide | **D:** invitation/request acceptance, rejection and withdrawal; role/membership management; ownership continuity; idea owners can directly add registered collaborators under that product's policy. | Direct-add is not automatically adopted as an OpenInnovation default. |
 | E29 | Assistant information page | **D:** team collaboration-space provisioning and an assistant available in that external space. **O:** corresponding ready/link state on an owned project. | The page described a web experience as forthcoming although the web shell was already visible. Treat narrative documentation as potentially stale. |
