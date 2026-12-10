@@ -382,3 +382,26 @@ necessary before participant intake.
 Use the existing Bicep/Azure CLI recipe. Validate application and infrastructure
 before deployment. Record actual deployment evidence and remaining operational
 limitations; do not equate a demo deployment with approval to collect real data.
+
+## Redesign withdrawn: production returned to the previous design
+
+On 2026-12-10 the owner declined this redesign. It is preserved on this branch
+and in a draft pull request; it is not on `main` and not in production.
+
+- `main` was fast-forwarded (no merge, no force) from `c7932ad` to
+  `b3342307f224e0e596334bdfba6c77f807967897`, the exact source that was live
+  before this release. CI on that commit passed.
+- Production was restored with an image-only update to
+  `ghcr.io/webmaxru/openinnovation@sha256:1bba2de8f68693d5168c1b918458baf78ab8d370293070f2c4fd1101ef843114`,
+  the published image of that source. New revision `openinnovation-dev--0000011`
+  is Healthy and Running with one replica and 100% traffic.
+- Identity, environment, secret references, ingress/certificate, scaling and
+  resource limits were verified unchanged by the guarded update. No
+  infrastructure deployment, credential, permission or data change occurred.
+- Live checks: landing renders the previous design at 1440 and 390 pixels with no
+  overflow or page errors, `/tour`, `/events` and `/api/auth/config` return 200,
+  and all nine tracked `public/` assets plus the Open Graph and Twitter images
+  match the `main` source byte for byte.
+- Redesign image `sha256:2e09578b22040365dcbf4cbbe0abae25b660f76a9d29816af9a7caa425b0351e`
+  (source `f8c8dbc`) remains available for redeployment if the owner reverses
+  this decision.
